@@ -134,6 +134,7 @@ impl Budgy {
             if let Some(file) = rfd::AsyncFileDialog::new()
                 .set_title("Export summary")
                 .set_file_name("summary.csv")
+                .add_filter("CSV Files", &["csv"])
                 .save_file()
                 .await
             {

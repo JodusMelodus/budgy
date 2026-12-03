@@ -139,9 +139,8 @@ impl eframe::App for Budgy {
                         .ok();
                 }
                 BudgyFileType::Summary => {
-                    self.statement_df = None;
                     self.previous_summary_lf = import_summary(file.bytes)
-                        .map_err(|e| self.error = Some(e.to_string()))
+                        .map_err(|e: crate::file::BudgyFileError| self.error = Some(e.to_string()))
                         .ok();
                 }
             }

@@ -1,4 +1,9 @@
-use polars::{chunked_array::ops::SortMultipleOptions, datatypes::DataType, lazy::dsl::col};
+use polars::{
+    chunked_array::ops::SortMultipleOptions,
+    datatypes::DataType,
+    lazy::dsl::{col, concat},
+    prelude::UnionArgs,
+};
 
 use crate::{
     app::{Budgy, BudgyError},
@@ -42,6 +47,16 @@ impl Budgy {
                     (col("Money In") + col("Money Out") + col("Fee") - col("Budget Amount"))
                         .alias("Balance"),
                 );
+
+                if let Some(previous_summary) = self.previous_summary_lf.clone() {
+                    result = concat([result, previous_summary], UnionArgs::default())?;
+                    result = result
+                        .group_by(["Category"])
+                        .agg([col("Balance").sum()])
+                        .sort(["Category"], SortMultipleOptions::default());
+                } else {
+                    log::info!("No previous summary");
+                }
 
                 self.summary = Some(result.collect()?);
             }
