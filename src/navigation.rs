@@ -111,11 +111,11 @@ impl Budgy {
                         "Summary"
                     },
                     "Summary",
-                    self.current_tab == Tabs::BudgetSummary,
+                    self.current_tab == Tabs::Summary,
                 )
                 .clicked()
             {
-                self.current_tab = Tabs::BudgetSummary;
+                self.current_tab = Tabs::Summary;
             }
 
             if ui

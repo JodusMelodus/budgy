@@ -28,7 +28,7 @@ pub struct Budget {
 }
 
 pub struct Budgy {
-    pub budget_summary: Option<DataFrame>,
+    pub summary: Option<DataFrame>,
 
     pub budget_df: Option<DataFrame>,
     pub budget_lf: Option<LazyFrame>,
@@ -61,7 +61,7 @@ impl Budgy {
         };
 
         Self {
-            budget_summary: None,
+            summary: None,
 
             budget_df: None,
             budget_lf: None,
@@ -156,7 +156,7 @@ impl eframe::App for Budgy {
 
             if let Err(e) = match self.current_tab {
                 Tabs::Statement => self.display_statement_tab(ui),
-                Tabs::BudgetSummary => self.display_budget_summary_tab(ui),
+                Tabs::Summary => self.display_summary_tab(ui),
                 Tabs::Budget => self.display_budget_tab(ui),
                 Tabs::Dashboard => self.display_dashboard(ui),
                 Tabs::Settings => self.display_settings(ui),

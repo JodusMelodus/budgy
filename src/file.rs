@@ -121,7 +121,7 @@ impl Budgy {
     }
 
     pub fn export_csv(&self) -> Result<(), BudgyError> {
-        let Some(budget_summary_df) = self.budget_summary.clone() else {
+        let Some(budget_summary_df) = self.summary.clone() else {
             Err(BudgyError::MissingFrame("Summary".to_owned()))?
         };
 

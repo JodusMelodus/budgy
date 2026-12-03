@@ -6,11 +6,11 @@ use crate::{
 };
 
 impl Budgy {
-    pub fn display_budget_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
+    pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.heading("Summary");
         ui.separator();
 
-        let Some(df) = &self.budget_summary else {
+        let Some(df) = &self.summary else {
             if ui.button("Generate").clicked() {
                 let mut statement = self
                     .statement_lf
@@ -43,7 +43,7 @@ impl Budgy {
                         .alias("Balance"),
                 );
 
-                self.budget_summary = Some(result.collect()?);
+                self.summary = Some(result.collect()?);
             }
             return Ok(());
         };
