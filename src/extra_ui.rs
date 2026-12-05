@@ -1,5 +1,15 @@
-use egui::{KeyboardShortcut, Ui};
+use egui::{KeyboardShortcut, RichText, Ui};
 use polars::datatypes::AnyValue;
+
+pub trait Title {
+    fn title(&mut self, text: impl Into<String>) -> egui::Response;
+}
+
+impl Title for egui::Ui {
+    fn title(&mut self, text: impl Into<String>) -> egui::Response {
+        self.heading(RichText::new(text).strong())
+    }
+}
 
 pub trait ShortcutUi {
     fn button_with_shortcut(

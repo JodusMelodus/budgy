@@ -3,13 +3,12 @@ use polars::{
 };
 
 use crate::{
-    app::{Budgy, BudgyError},
-    extra_ui::DataFrameUi as _,
+    app::{Budgy, BudgyError}, extra_ui::{DataFrameUi as _, Title as _},
 };
 
 impl Budgy {
     pub fn display_budget_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
-        ui.heading("Budget");
+        ui.title("Budget");
         ui.separator();
 
         if let Some(df) = &self.budget_df {

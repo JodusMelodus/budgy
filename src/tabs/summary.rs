@@ -7,12 +7,12 @@ use polars::{
 
 use crate::{
     app::{Budgy, BudgyError},
-    extra_ui::DataFrameUi as _,
+    extra_ui::{DataFrameUi as _, Title as _},
 };
 
 impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
-        ui.heading("Summary");
+        ui.title("Summary");
         ui.separator();
 
         let Some(df) = &self.summary else {

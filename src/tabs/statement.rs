@@ -1,12 +1,12 @@
 use crate::{
     app::{Budgy, BudgyError},
-    extra_ui::DataFrameUi as _,
+    extra_ui::{DataFrameUi as _, Title as _},
     file::BudgyFileType,
 };
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
-        ui.heading("Statement");
+        ui.title("Statement");
         ui.separator();
 
         if let Some(df) = &self.statement_df {

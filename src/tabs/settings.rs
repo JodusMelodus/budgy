@@ -1,7 +1,10 @@
+use std::fs;
+
 use egui::{Align, Layout, Theme, vec2};
 
 use crate::{
     app::{Budgy, BudgyError},
+    extra_ui::Title as _,
     file::BudgyFileType,
 };
 
@@ -10,7 +13,7 @@ impl Budgy {
     pub fn display_settings(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.spacing_mut().button_padding = vec2(18.0, 6.0);
 
-        ui.heading("Settings");
+        ui.title("Settings");
         ui.separator();
 
         ui.horizontal(|ui| {
@@ -23,7 +26,7 @@ impl Budgy {
                 }
 
                 ui.vertical(|ui| {
-                    ui.heading("Theme");
+                    ui.title("Theme");
                     ui.label("Select your preferred theme");
                 });
             });
@@ -33,12 +36,25 @@ impl Budgy {
 
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("Generate").clicked() {
+                    panic!("Blank budget generation is not implemented");
+                }
+
+                ui.vertical(|ui| {
+                    ui.title("Generate Blank Budget");
+                    ui.label("Generate a blank budget from your statement");
+                });
+            });
+        });
+
+        ui.horizontal(|ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui.button("Import").clicked() {
                     self.open_csv_file(BudgyFileType::Budget);
                 }
 
                 ui.vertical(|ui| {
-                    ui.heading("Import Budget");
+                    ui.title("Import Budget");
                     ui.label("Import your existing budget");
                 });
             });
