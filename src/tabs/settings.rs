@@ -1,5 +1,3 @@
-use std::fs;
-
 use egui::{Align, Layout, Theme, vec2};
 
 use crate::{
@@ -33,19 +31,6 @@ impl Budgy {
         });
 
         ui.separator();
-
-        ui.horizontal(|ui| {
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("Generate").clicked() {
-                    panic!("Blank budget generation is not implemented");
-                }
-
-                ui.vertical(|ui| {
-                    ui.title("Generate Blank Budget");
-                    ui.label("Generate a blank budget from your statement");
-                });
-            });
-        });
 
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {

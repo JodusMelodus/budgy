@@ -86,7 +86,7 @@ impl Budgy {
 }
 
 impl eframe::App for Budgy {
-    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {        
         if let Some(budget_df) = &self.budget_df {
             let category = budget_df
                 .column("Category")
