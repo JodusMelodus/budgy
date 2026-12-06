@@ -1,19 +1,16 @@
 use std::io::Cursor;
 
 use polars::{
-    error::PolarsError,
-    frame::DataFrame,
-    io::{
+    datatypes::DataType, df, error::PolarsError, frame::DataFrame, io::{
         SerReader as _, SerWriter as _,
         csv::{
             read::{CsvParseOptions, CsvReadOptions},
             write::CsvWriter,
         },
-    },
-    lazy::{
+    }, lazy::{
         dsl::col,
         frame::{IntoLazy as _, LazyFrame},
-    },
+    }, series::Series,
 };
 use rfd::FileHandle;
 use thiserror::Error;
@@ -125,25 +122,53 @@ impl Budgy {
             Err(BudgyError::MissingFrame("Summary".to_owned()))?
         };
 
-        let mut summary = budget_summary_df
+        let summary = budget_summary_df
             .lazy()
             .select([col("Category"), col("Balance")])
             .collect()?;
 
-        execute(async move {
-            if let Some(file) = rfd::AsyncFileDialog::new()
-                .set_title("Export summary")
-                .set_file_name("summary.csv")
-                .add_filter("CSV Files", &["csv"])
-                .save_file()
-                .await
-            {
-                export_csv(&file, &mut summary)
-                    .await
-                    .expect("Failed to save file");
-            }
-        });
+        save_file("Summary", summary);
 
         Ok(())
     }
+
+    pub fn generate_blank_budget(&mut self) -> Result<(), BudgyError> {
+        let df = if let Some(df) = self.budget_df.clone() {
+            df
+        } else {
+            let mut df = DataFrame::new(vec![
+                Series::new_empty("Category".into(), &DataType::String).into(),
+                Series::new_empty("Budget Amount".into(), &DataType::Float64).into(),
+            ])?;
+            let place_holder = df!(
+                "Category" => ["Test"],
+                "Budget Amount" => [0.0f64]
+            )?;
+            df.extend(&place_holder)?;
+
+            self.budget_df = Some(df.clone());
+            self.budget_lf = Some(df.clone().lazy());
+            df
+        };
+
+        save_file("Budget", df);
+
+        Ok(())
+    }
+}
+
+fn save_file(file_name: &'static str, mut df: DataFrame) {
+    execute(async move {
+        if let Some(file) = rfd::AsyncFileDialog::new()
+            .set_title(format!("Save {file_name}"))
+            .set_file_name(format!("{}.csv", file_name.to_lowercase()))
+            .add_filter("CSV Files", &["csv"])
+            .save_file()
+            .await
+        {
+            export_csv(&file, &mut df)
+                .await
+                .expect("Failed to save file");
+        }
+    });
 }

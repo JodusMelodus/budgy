@@ -1,3 +1,7 @@
+use polars::{
+    frame::DataFrame, lazy::frame::IntoLazy as _, prelude::NamedFrom as _, series::Series,
+};
+
 use crate::{
     app::{Budgy, BudgyError},
     extra_ui::{DataFrameUi as _, Title as _},
@@ -12,8 +16,15 @@ impl Budgy {
             ui.display_dataframe(df);
         } else if let Some(lf) = self.budget_lf.clone() {
             self.budget_df = Some(lf.collect()?);
+        } else if !self.budget.categories.is_empty() {
+            let df = DataFrame::new(vec![
+                Series::new("Category".into(), self.budget.categories.clone()).into(),
+                Series::new("Budget Amount".into(), self.budget.amounts.clone()).into(),
+            ])?;
+            self.budget_df = Some(df.clone());
+            self.budget_lf = Some(df.lazy());
         } else if ui.button("Generate Blank Budget").clicked() {
-            panic!("Not implemented");
+            self.generate_blank_budget()?;
         }
         Ok(())
     }
