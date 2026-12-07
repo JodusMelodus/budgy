@@ -49,6 +49,7 @@ pub struct Budgy {
 
     pub nav_collapsed: bool,
     pub theme: Theme,
+    pub clear_cache: bool,
 }
 
 impl Budgy {
@@ -81,13 +82,25 @@ impl Budgy {
 
             nav_collapsed: false,
             theme: cc.egui_ctx.system_theme().unwrap_or(Theme::Dark),
+            clear_cache: false,
         }
     }
 }
 
 impl eframe::App for Budgy {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        if let Some(budget_df) = &self.budget_df {
+        if self.clear_cache {
+            self.budget.categories = Vec::new();
+            self.budget.amounts = Vec::new();
+            self.budget_df = None;
+            self.budget_lf = None;
+
+            storage.remove_string(eframe::APP_KEY);
+            storage.remove_string("budget");
+            storage.flush();
+            self.clear_cache = false;
+            log::info!("Cleared cache");
+        } else if let Some(budget_df) = &self.budget_df {
             let category = budget_df
                 .column("Category")
                 .expect("Failed to get Category column")
@@ -111,6 +124,10 @@ impl eframe::App for Budgy {
             eframe::set_value(storage, "budget", &self.budget);
             log::info!("Saved successfully!");
         }
+    }
+
+    fn auto_save_interval(&self) -> core::time::Duration {
+        core::time::Duration::from_secs(1)
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

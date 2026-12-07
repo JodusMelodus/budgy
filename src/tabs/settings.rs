@@ -45,6 +45,24 @@ impl Budgy {
             });
         });
 
+        ui.separator();
+
+        ui.horizontal(|ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("Clear").clicked() {
+                    self.clear_cache = true;
+                }
+
+                ui.vertical(|ui| {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    ui.title("Clear Application Cache");
+                    #[cfg(target_arch = "wasm32")]
+                    ui.title("Clear Browser Cache");
+                    ui.label("Clear the stored data in your cache. Like your budget.");
+                });
+            });
+        });
+
         Ok(())
     }
 }
