@@ -13,7 +13,7 @@ impl Budgy {
             self.open_csv_file(BudgyFileType::Summary);
         }
 
-        if ui.button_with_shortcut("Export Summary", CTRL_E) {
+        if ui.button_with_shortcut("Export Summary", CTRL_E).clicked() {
             self.export_csv()?;
         }
 
@@ -23,7 +23,7 @@ impl Budgy {
 
             ui.separator();
 
-            if ui.button_with_shortcut("Exit", ALT_F4) {
+            if ui.button_with_shortcut("Exit", ALT_F4).clicked() {
                 ui.send_viewport_cmd(egui::ViewportCommand::Close);
             }
         }

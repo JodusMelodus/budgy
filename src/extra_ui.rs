@@ -16,7 +16,7 @@ pub trait ShortcutUi {
         &mut self,
         text: impl Into<egui::WidgetText>,
         shortcut: KeyboardShortcut,
-    ) -> bool;
+    ) -> egui::Response;
 }
 
 impl ShortcutUi for Ui {
@@ -24,9 +24,9 @@ impl ShortcutUi for Ui {
         &mut self,
         text: impl Into<egui::WidgetText>,
         shortcut: KeyboardShortcut,
-    ) -> bool {
+    ) -> egui::Response {
         let button = egui::Button::new(text).shortcut_text(self.ctx().format_shortcut(&shortcut));
-        self.add(button).clicked()
+        self.add(button)
     }
 }
 
