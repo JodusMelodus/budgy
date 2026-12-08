@@ -1,16 +1,22 @@
 use std::io::Cursor;
 
 use polars::{
-    datatypes::DataType, df, error::PolarsError, frame::DataFrame, io::{
+    datatypes::DataType,
+    df,
+    error::PolarsError,
+    frame::DataFrame,
+    io::{
         SerReader as _, SerWriter as _,
         csv::{
             read::{CsvParseOptions, CsvReadOptions},
             write::CsvWriter,
         },
-    }, lazy::{
+    },
+    lazy::{
         dsl::col,
         frame::{IntoLazy as _, LazyFrame},
-    }, series::Series,
+    },
+    series::Series,
 };
 use rfd::FileHandle;
 use thiserror::Error;
@@ -140,10 +146,22 @@ impl Budgy {
                 Series::new_empty("Category".into(), &DataType::String).into(),
                 Series::new_empty("Budget Amount".into(), &DataType::Float64).into(),
             ])?;
-            let place_holder = df!(
-                "Category" => ["Test"],
-                "Budget Amount" => [0.0f64]
-            )?;
+
+            let place_holder = if let Some(statement) = &self.statement_df {
+                let chunked_array = statement.column("Category")?.unique()?.str()?.drop_nulls();
+                let categories = chunked_array.into_no_null_iter().collect::<Vec<&str>>();
+                let len = categories.len();
+
+                df!(
+                    "Category" => categories,
+                    "Budget Amount" => vec![0.0f64; len]
+                )?
+            } else {
+                df!(
+                    "Category" => ["Test"],
+                    "Budget Amount" => [0.0f64]
+                )?
+            };
             df.extend(&place_holder)?;
 
             self.budget_df = Some(df.clone());
