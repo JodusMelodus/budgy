@@ -33,7 +33,11 @@ pub enum Bank {
 
 impl Budgy {
     #[expect(clippy::unnecessary_wraps)]
-    pub fn display_settings(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame) -> Result<(), BudgyError> {
+    pub fn display_settings(
+        &mut self,
+        ui: &mut egui::Ui,
+        frame: &eframe::Frame,
+    ) -> Result<(), BudgyError> {
         ui.spacing_mut().button_padding = vec2(18.0, 6.0);
 
         ui.title("Settings");
