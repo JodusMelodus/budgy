@@ -5,7 +5,8 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use thiserror::Error;
 
 use crate::{
-    file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary}, tabs::{Tabs, settings::Bank},
+    file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary},
+    tabs::{Tabs, settings::Bank},
 };
 
 pub const CTRL_E: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::E);
@@ -132,7 +133,7 @@ impl eframe::App for Budgy {
         core::time::Duration::from_secs(1)
     }
 
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         ui.ctx().set_theme(self.theme);
 
         if ui.ctx().input_mut(|i| i.consume_shortcut(&CTRL_E)) {
@@ -177,7 +178,7 @@ impl eframe::App for Budgy {
                 Tabs::Summary => self.display_summary_tab(ui),
                 Tabs::Budget => self.display_budget_tab(ui),
                 Tabs::Dashboard => self.display_dashboard(ui),
-                Tabs::Settings => self.display_settings(ui),
+                Tabs::Settings => self.display_settings(ui, frame),
             } {
                 match e {
                     BudgyError::Polars(e) => self.error = Some(format!("Polars Error: {e}")),

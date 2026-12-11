@@ -1,4 +1,4 @@
-use egui::Button;
+use egui::{Button, Color32};
 
 use crate::{
     app::{Budgy, BudgyError},
@@ -21,7 +21,10 @@ impl Budgy {
             match self.selected_bank {
                 super::settings::Bank::Capitec => Self::capitec_steps(ui),
                 _ => {
-                    ui.label("Not supported");
+                    ui.colored_label(
+                        Color32::DARK_RED,
+                        format!("{:?} is not supported", self.selected_bank),
+                    );
                 }
             }
 

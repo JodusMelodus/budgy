@@ -33,7 +33,7 @@ pub enum Bank {
 
 impl Budgy {
     #[expect(clippy::unnecessary_wraps)]
-    pub fn display_settings(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
+    pub fn display_settings(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame) -> Result<(), BudgyError> {
         ui.spacing_mut().button_padding = vec2(18.0, 6.0);
 
         ui.title("Settings");
@@ -79,6 +79,7 @@ impl Budgy {
                         .set_title("Confirm")
                         .set_description("Are you sure you want to clear Budgy's cache?")
                         .set_buttons(MessageButtons::OkCancel)
+                        .set_parent(frame)
                         .show()
                         == MessageDialogResult::Ok
                 {
