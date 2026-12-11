@@ -36,7 +36,7 @@ impl Budgy {
     pub fn display_settings(
         &mut self,
         ui: &mut egui::Ui,
-        frame: &eframe::Frame,
+        _frame: &eframe::Frame,
     ) -> Result<(), BudgyError> {
         ui.spacing_mut().button_padding = vec2(18.0, 6.0);
 
@@ -78,16 +78,29 @@ impl Budgy {
 
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("Clear").clicked()
-                    && rfd::MessageDialog::new()
+                if ui.button("Clear").clicked() {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    if rfd::MessageDialog::new()
                         .set_title("Confirm")
                         .set_description("Are you sure you want to clear Budgy's cache?")
                         .set_buttons(MessageButtons::OkCancel)
-                        .set_parent(frame)
+                        .set_parent(_frame)
                         .show()
                         == MessageDialogResult::Ok
-                {
-                    self.clear_cache = true;
+                    {
+                        self.clear_cache = true;
+                    }
+
+                    #[cfg(target_arch = "wasm32")]
+                    if rfd::MessageDialog::new()
+                        .set_title("Confirm")
+                        .set_description("Are you sure you want to clear Budgy's cache?")
+                        .set_buttons(MessageButtons::OkCancel)
+                        .show()
+                        == MessageDialogResult::Ok
+                    {
+                        self.clear_cache = true;
+                    }
                 }
 
                 ui.vertical(|ui| {
