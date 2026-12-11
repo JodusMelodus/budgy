@@ -5,8 +5,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use thiserror::Error;
 
 use crate::{
-    file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary},
-    tabs::Tabs,
+    file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary}, tabs::{Tabs, settings::Bank},
 };
 
 pub const CTRL_E: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::E);
@@ -45,6 +44,7 @@ pub struct Budgy {
     rx: Receiver<ImportFile>,
 
     pub budget: Budget,
+    pub selected_bank: Bank,
     pub error: Option<String>,
 
     pub nav_collapsed: bool,
@@ -78,6 +78,7 @@ impl Budgy {
             rx,
 
             budget,
+            selected_bank: Bank::Capitec,
             error: None,
 
             nav_collapsed: false,
@@ -124,6 +125,7 @@ impl eframe::App for Budgy {
             eframe::set_value(storage, "budget", &self.budget);
             log::info!("Saved successfully!");
         }
+        eframe::set_value(storage, "bank", &self.selected_bank);
     }
 
     fn auto_save_interval(&self) -> core::time::Duration {

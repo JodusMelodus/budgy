@@ -1,3 +1,5 @@
+use egui::Button;
+
 use crate::{
     app::{Budgy, BudgyError},
     extra_ui::{DataFrameUi as _, Title as _},
@@ -13,10 +15,39 @@ impl Budgy {
             ui.display_dataframe(df);
         } else if let Some(lf) = self.statement_lf.clone() {
             self.statement_df = Some(lf.collect()?);
-        } else if ui.button("Import Statement").clicked() {
-            self.open_csv_file(BudgyFileType::Statement);
+        } else {
+            ui.spacing_mut().item_spacing = egui::vec2(5.0, 10.0);
+
+            match self.selected_bank {
+                super::settings::Bank::Capitec => Self::capitec_steps(ui),
+                _ => {
+                    ui.label("Not supported");
+                }
+            }
+
+            if ui.button("Import Statement").clicked() {
+                self.open_csv_file(BudgyFileType::Statement);
+            }
         }
 
         Ok(())
+    }
+
+    fn capitec_steps(ui: &mut egui::Ui) {
+        ui.label(
+            "• Open your Capitec Banking app and navigate to the account you'd like to budget for",
+        );
+        ui.horizontal(|ui| {
+            ui.label("• Click on the");
+            ui.add_enabled(false, Button::new("Statement >"));
+            ui.label("button")
+        });
+        ui.label("• Select your date range (ideally the last month)");
+        ui.horizontal(|ui| {
+            ui.label("• Click on the");
+            ui.add_enabled(false, Button::new("Export CSV"));
+            ui.label("button to export your statement as a CSV file");
+        });
+        ui.label("• Import your exported statement using the button below");
     }
 }
