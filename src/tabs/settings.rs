@@ -1,4 +1,5 @@
 use egui::{Align, ComboBox, Layout, Theme, vec2};
+use rfd::{MessageButtons, MessageDialogResult};
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator as _;
 
@@ -27,7 +28,7 @@ pub enum Bank {
     #[debug("Nedbank")]
     Nedbank,
     #[debug("Standard Bank")]
-    Standard
+    Standard,
 }
 
 impl Budgy {
@@ -73,7 +74,14 @@ impl Budgy {
 
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("Clear").clicked() {
+                if ui.button("Clear").clicked()
+                    && rfd::MessageDialog::new()
+                        .set_title("Confirm")
+                        .set_description("Are you sure you want to clear Budgy's cache?")
+                        .set_buttons(MessageButtons::OkCancel)
+                        .show()
+                        == MessageDialogResult::Ok
+                {
                     self.clear_cache = true;
                 }
 
