@@ -73,7 +73,7 @@ impl Budgy {
 
             previous_summary_lf: None,
 
-            current_tab: Tabs::Dashboard,
+            current_tab: Tabs::Statement,
 
             tx,
             rx,
@@ -177,7 +177,6 @@ impl eframe::App for Budgy {
                 Tabs::Statement => self.display_statement_tab(ui),
                 Tabs::Summary => self.display_summary_tab(ui),
                 Tabs::Budget => self.display_budget_tab(ui),
-                Tabs::Dashboard => self.display_dashboard(ui),
                 Tabs::Settings => self.display_settings(ui, frame),
             } {
                 match e {

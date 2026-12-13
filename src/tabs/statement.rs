@@ -28,6 +28,8 @@ impl Budgy {
                 }
             }
 
+            ui.separator();
+
             if ui.button("Import Statement").clicked() {
                 self.open_csv_file(BudgyFileType::Statement);
             }

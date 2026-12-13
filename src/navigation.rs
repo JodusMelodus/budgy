@@ -65,21 +65,6 @@ impl Budgy {
             if ui
                 .navigation_option(
                     if self.nav_collapsed {
-                        "🏠"
-                    } else {
-                        "Dashboard"
-                    },
-                    "Dashboard",
-                    self.current_tab == Tabs::Dashboard,
-                )
-                .clicked()
-            {
-                self.current_tab = Tabs::Dashboard;
-            }
-
-            if ui
-                .navigation_option(
-                    if self.nav_collapsed {
                         "📄"
                     } else {
                         "Statement"
