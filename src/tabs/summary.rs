@@ -6,9 +6,10 @@ use polars::{
 };
 
 use crate::{
-    app::{Budgy, BudgyError},
+    app::Budgy,
     extra_ui::{DataFrameUi as _, Headings as _, ResponseExt as _},
     file::BudgyFileType,
+    types::BudgyError,
 };
 
 impl Budgy {

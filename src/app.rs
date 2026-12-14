@@ -1,14 +1,13 @@
-use egui::vec2;
-use polars::{error::PolarsError, frame::DataFrame, lazy::frame::LazyFrame};
+use polars::{frame::DataFrame, lazy::frame::LazyFrame};
 use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
-use thiserror::Error;
 
 use crate::{
     app::shortcuts::CTRL_E,
     file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary},
     settings::Settings,
     tabs::Tabs,
+    types::BudgyError,
 };
 
 pub mod shortcuts {
@@ -17,14 +16,6 @@ pub mod shortcuts {
     pub const CTRL_E: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::E);
     #[cfg(not(target_arch = "wasm32"))]
     pub const ALT_F4: KeyboardShortcut = KeyboardShortcut::new(Modifiers::ALT, Key::F4);
-}
-
-#[derive(Debug, Error)]
-pub enum BudgyError {
-    #[error("Polars failed")]
-    Polars(#[from] PolarsError),
-    #[error("No DataFrame/LazyFrame")]
-    MissingFrame(String),
 }
 
 pub struct Budgy {
@@ -148,7 +139,7 @@ impl eframe::App for Budgy {
         self.navigation(ui);
 
         egui::CentralPanel::default().show(ui, |ui| {
-            ui.spacing_mut().button_padding = vec2(8.0, 4.0);
+            ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
 
             if let Err(e) = match self.settings.current_tab {
                 Tabs::Statement => self.display_statement_tab(ui),

@@ -1,3 +1,5 @@
+use polars::error::PolarsError;
+
 #[derive(
     serde::Serialize,
     serde::Deserialize,
@@ -27,4 +29,12 @@ pub enum BankingAgency {
     Nedbank,
     #[debug("Standard Bank")]
     Standard,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum BudgyError {
+    #[error("Polars failed")]
+    Polars(#[from] PolarsError),
+    #[error("No DataFrame/LazyFrame")]
+    MissingFrame(String),
 }

@@ -21,7 +21,7 @@ use polars::{
 use rfd::FileHandle;
 use thiserror::Error;
 
-use crate::app::{Budgy, BudgyError};
+use crate::{app::Budgy, types::BudgyError};
 
 pub enum BudgyFileType {
     Budget,

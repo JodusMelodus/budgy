@@ -1,5 +1,8 @@
 use crate::{
-    app::{Budgy, BudgyError, shortcuts::CTRL_E}, extra_ui::{ResponseExt as _, ShortcutUi as _}, file::BudgyFileType,
+    app::{Budgy, shortcuts::CTRL_E},
+    extra_ui::{ResponseExt as _, ShortcutUi as _},
+    file::BudgyFileType,
+    types::BudgyError,
 };
 
 impl Budgy {
