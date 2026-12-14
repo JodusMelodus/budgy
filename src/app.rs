@@ -1,17 +1,22 @@
-use egui::{Key, KeyboardShortcut, Modifiers, Theme, vec2};
+use egui::{Theme, vec2};
 use polars::{error::PolarsError, frame::DataFrame, lazy::frame::LazyFrame};
 use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use thiserror::Error;
 
 use crate::{
+    app::shortcuts::CTRL_E,
     file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary},
     tabs::{Tabs, settings::Bank},
 };
 
-pub const CTRL_E: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::E);
-#[cfg(not(target_arch = "wasm32"))]
-pub const ALT_F4: KeyboardShortcut = KeyboardShortcut::new(Modifiers::ALT, Key::F4);
+pub mod shortcuts {
+    use egui::{Key, KeyboardShortcut, Modifiers};
+
+    pub const CTRL_E: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::E);
+    #[cfg(not(target_arch = "wasm32"))]
+    pub const ALT_F4: KeyboardShortcut = KeyboardShortcut::new(Modifiers::ALT, Key::F4);
+}
 
 #[derive(Debug, Error)]
 pub enum BudgyError {

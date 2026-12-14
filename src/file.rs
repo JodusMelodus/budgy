@@ -124,14 +124,9 @@ impl Budgy {
     }
 
     pub fn export_csv(&self) -> Result<(), BudgyError> {
-        let Some(budget_summary_df) = self.summary.clone() else {
+        let Some(summary) = self.summary.clone() else {
             Err(BudgyError::MissingFrame("Summary".to_owned()))?
         };
-
-        let summary = budget_summary_df
-            .lazy()
-            .select([col("Category"), col("Balance")])
-            .collect()?;
 
         save_file("Summary", summary);
 

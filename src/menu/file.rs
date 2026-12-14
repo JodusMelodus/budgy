@@ -1,5 +1,5 @@
 use crate::{
-    app::{Budgy, BudgyError, CTRL_E},
+    app::{Budgy, BudgyError, shortcuts::CTRL_E},
     extra_ui::ShortcutUi as _,
     file::BudgyFileType,
 };
@@ -19,7 +19,7 @@ impl Budgy {
 
         #[cfg(not(target_arch = "wasm32"))]
         {
-            use crate::app::ALT_F4;
+            use crate::app::shortcuts::ALT_F4;
 
             ui.separator();
 
