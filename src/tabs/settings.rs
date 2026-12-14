@@ -19,7 +19,7 @@ impl Budgy {
     ) -> Result<(), BudgyError> {
         ui.spacing_mut().button_padding = vec2(18.0, 8.0);
 
-        ui.tab(1.5,|ui| {
+        ui.tab(1.5, |ui| {
             ui.caption("General");
 
             ui.settings_item("Theme", "Global themed used", |ui| {
