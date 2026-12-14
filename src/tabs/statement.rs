@@ -4,6 +4,7 @@ use crate::{
     app::{Budgy, BudgyError},
     extra_ui::{DataFrameUi as _, Title as _},
     file::BudgyFileType,
+    tabs::settings::Bank,
 };
 
 impl Budgy {
@@ -19,18 +20,17 @@ impl Budgy {
             ui.spacing_mut().item_spacing = egui::vec2(5.0, 10.0);
 
             match self.selected_bank {
-                super::settings::Bank::Capitec => Self::capitec_steps(ui),
+                Bank::Capitec => Self::capitec_steps(ui),
                 _ => {
                     ui.colored_label(
                         Color32::DARK_RED,
-                        format!("{:?} is not supported", self.selected_bank),
+                        format!("{:?} is not yet supported", self.selected_bank),
                     );
                 }
             }
 
-            ui.separator();
-
-            if ui.button("Import Statement").clicked() {
+            if self.selected_bank == Bank::Capitec && ui.button("Import Statement").clicked() {
+                ui.separator();
                 self.open_csv_file(BudgyFileType::Statement);
             }
         }
