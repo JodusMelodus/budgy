@@ -1,6 +1,6 @@
 use crate::{
     app::{Budgy, shortcuts::CTRL_E},
-    extra_ui::{ResponseExt as _, ShortcutUi as _},
+    extra_ui::{ResponseExt as _, UiExt as _},
     file::BudgyFileType,
     types::BudgyError,
 };

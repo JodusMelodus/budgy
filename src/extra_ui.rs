@@ -1,14 +1,32 @@
-use egui::{Align, CursorIcon, KeyboardShortcut, Layout, RichText, Ui};
+use egui::{Align, CursorIcon, KeyboardShortcut, Layout, Margin, RichText};
 use polars::datatypes::AnyValue;
 
 use crate::formatting::{CurrencyFormat as _, CurrencyFormatting};
 
-pub trait Headings {
+pub trait UiExt {
     fn title(&mut self, text: impl Into<String>) -> egui::Response;
     fn caption(&mut self, text: impl Into<String>) -> egui::Response;
+    fn button_with_shortcut(
+        &mut self,
+        text: impl Into<egui::WidgetText>,
+        shortcut: KeyboardShortcut,
+    ) -> egui::Response;
+    fn display_dataframe(
+        &mut self,
+        id_salt: &str,
+        df: &polars::frame::DataFrame,
+        format: &CurrencyFormatting,
+    );
+    fn settings_item<R>(
+        &mut self,
+        title: &str,
+        description: &str,
+        add_contents: impl FnOnce(&mut Self) -> R,
+    );
+    fn tab<R>(&mut self, add_contents: impl FnOnce(&mut Self) -> R) -> R;
 }
 
-impl Headings for egui::Ui {
+impl UiExt for egui::Ui {
     fn title(&mut self, text: impl Into<String>) -> egui::Response {
         self.heading(RichText::new(text).strong())
     }
@@ -17,17 +35,7 @@ impl Headings for egui::Ui {
         self.vertical_centered(|ui| ui.heading(RichText::new(text).strong()));
         self.separator()
     }
-}
 
-pub trait ShortcutUi {
-    fn button_with_shortcut(
-        &mut self,
-        text: impl Into<egui::WidgetText>,
-        shortcut: KeyboardShortcut,
-    ) -> egui::Response;
-}
-
-impl ShortcutUi for Ui {
     fn button_with_shortcut(
         &mut self,
         text: impl Into<egui::WidgetText>,
@@ -36,18 +44,7 @@ impl ShortcutUi for Ui {
         let button = egui::Button::new(text).shortcut_text(self.ctx().format_shortcut(&shortcut));
         self.add(button).point()
     }
-}
 
-pub trait DataFrameUi {
-    fn display_dataframe(
-        &mut self,
-        id_salt: &str,
-        df: &polars::frame::DataFrame,
-        format: &CurrencyFormatting,
-    );
-}
-
-impl DataFrameUi for egui::Ui {
     fn display_dataframe(
         &mut self,
         id_salt: &str,
@@ -57,7 +54,7 @@ impl DataFrameUi for egui::Ui {
         let height = df.height();
         let columns = df.get_columns();
 
-        egui::ScrollArea::horizontal()
+        egui::ScrollArea::horizontal().content_margin(Margin::same(10))
             .id_salt(id_salt)
             .show(self, |ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
@@ -96,18 +93,7 @@ impl DataFrameUi for egui::Ui {
                     });
             });
     }
-}
 
-pub trait SettingsItemUi {
-    fn settings_item<R>(
-        &mut self,
-        title: &str,
-        description: &str,
-        add_contents: impl FnOnce(&mut Self) -> R,
-    );
-}
-
-impl SettingsItemUi for egui::Ui {
     fn settings_item<R>(
         &mut self,
         title: &str,
@@ -125,6 +111,30 @@ impl SettingsItemUi for egui::Ui {
             });
         });
         self.separator();
+    }
+
+    fn tab<R>(&mut self, add_contents: impl FnOnce(&mut Self) -> R) -> R {
+        let rect = self.ctx().content_rect();
+        let is_portrait = rect.width() < rect.height();
+
+        self.vertical_centered(|ui| {
+            let width = if is_portrait {
+                ui.available_width()
+            } else {
+                ui.available_width() / 1.1
+            };
+
+            ui.allocate_ui_with_layout(
+                egui::vec2(width, ui.available_height()),
+                Layout::top_down(Align::Min),
+                |ui| {
+                    ui.set_width(width);
+                    add_contents(ui)
+                },
+            )
+            .inner
+        })
+        .inner
     }
 }
 

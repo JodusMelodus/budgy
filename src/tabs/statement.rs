@@ -2,42 +2,44 @@ use egui::{Button, Color32};
 
 use crate::{
     app::Budgy,
-    extra_ui::{DataFrameUi as _, Headings as _, ResponseExt as _},
+    extra_ui::{ResponseExt as _, UiExt as _},
     file::BudgyFileType,
     types::{BankingAgency, BudgyError},
 };
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
-        ui.title("Statement");
-        ui.separator();
+        ui.tab(|ui| {
+            ui.title("Statement");
+            ui.separator();
 
-        if let Some(df) = &self.statement_df {
-            ui.display_dataframe("statement", df, &self.settings.formatting);
-        } else if let Some(lf) = self.statement_lf.clone() {
-            self.statement_df = Some(lf.collect()?);
-        } else {
-            ui.spacing_mut().item_spacing = egui::vec2(5.0, 10.0);
+            if let Some(df) = &self.statement_df {
+                ui.display_dataframe("statement", df, &self.settings.formatting);
+            } else if let Some(lf) = self.statement_lf.clone() {
+                self.statement_df = Some(lf.collect()?);
+            } else {
+                ui.spacing_mut().item_spacing = egui::vec2(5.0, 10.0);
 
-            match self.settings.banking_agency {
-                BankingAgency::Capitec => Self::capitec_steps(ui),
-                _ => {
-                    ui.colored_label(
-                        Color32::DARK_RED,
-                        format!("{:?} is not yet supported", self.settings.banking_agency),
-                    );
+                match self.settings.banking_agency {
+                    BankingAgency::Capitec => Self::capitec_steps(ui),
+                    _ => {
+                        ui.colored_label(
+                            Color32::DARK_RED,
+                            format!("{:?} is not yet supported", self.settings.banking_agency),
+                        );
+                    }
+                }
+
+                if self.settings.banking_agency == BankingAgency::Capitec
+                    && ui.button("Import Statement").point().clicked()
+                {
+                    ui.separator();
+                    self.open_csv_file(BudgyFileType::Statement);
                 }
             }
 
-            if self.settings.banking_agency == BankingAgency::Capitec
-                && ui.button("Import Statement").point().clicked()
-            {
-                ui.separator();
-                self.open_csv_file(BudgyFileType::Statement);
-            }
-        }
-
-        Ok(())
+            Ok(())
+        })
     }
 
     fn capitec_steps(ui: &mut egui::Ui) {

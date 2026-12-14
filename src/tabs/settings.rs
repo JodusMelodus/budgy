@@ -4,7 +4,7 @@ use strum::IntoEnumIterator as _;
 
 use crate::{
     app::Budgy,
-    extra_ui::{Headings as _, ResponseExt as _, SettingsItemUi as _},
+    extra_ui::{ResponseExt as _, UiExt as _},
     file::BudgyFileType,
     formatting::{CurrencyFormatting, CurrencySymbol},
     types::{BankingAgency, BudgyError},
@@ -19,14 +19,7 @@ impl Budgy {
     ) -> Result<(), BudgyError> {
         ui.spacing_mut().button_padding = vec2(18.0, 6.0);
 
-        let rect = ui.ctx().content_rect();
-        let is_portrait = rect.width() < rect.height();
-
-        ui.vertical_centered(|ui| {
-            if !is_portrait {
-                ui.set_width(ui.available_width() / 1.5);
-            }
-
+        ui.tab(|ui| {
             ui.caption("General");
 
             ui.settings_item("Theme", "Global themed used", |ui| {
