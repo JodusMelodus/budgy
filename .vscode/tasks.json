@@ -3,7 +3,7 @@
 	"tasks": [
 		{
 			"type": "shell",
-			"command": "cargo fmt --all & cargo run",
+			"command": "cargo fmt --all -- --check & cargo run",
 			"problemMatcher": [
 				"$rustc"
 			],
@@ -11,7 +11,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "cargo fmt --all & cargo build",
+			"command": "cargo fmt --all -- --check & cargo build",
 			"problemMatcher": [
 				"$rustc"
 			],
@@ -19,19 +19,19 @@
 		},
 		{
 			"type": "shell",
-			"command": "trunk build",
+			"command": "cargo fmt --all -- --check & trunk build",
 			"problemMatcher": [],
 			"label": "Budgy: trunk build"
 		},
 		{
 			"type": "shell",
-			"command": "trunk serve",
+			"command": "cargo fmt --all -- --check & trunk serve",
 			"problemMatcher": [],
-			"label": "Budgy: trunk serve",
+			"label": "Budgy: trunk serve"
 		},
 		{
 			"type": "shell",
-			"command": "cargo fmt --all & cargo packager --release",
+			"command": "cargo fmt --all -- --check & cargo packager --release",
 			"problemMatcher": [],
 			"label": "Budgy: Build Installer"
 		}

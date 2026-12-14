@@ -54,7 +54,8 @@ impl UiExt for egui::Ui {
         let height = df.height();
         let columns = df.get_columns();
 
-        egui::ScrollArea::horizontal().content_margin(Margin::same(10))
+        egui::ScrollArea::horizontal()
+            .content_margin(Margin::same(10))
             .id_salt(id_salt)
             .show(self, |ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
