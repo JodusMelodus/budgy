@@ -7,7 +7,6 @@ use crate::{
     extra_ui::{Headings as _, ResponseExt as _, SettingsItemUi as _},
     file::BudgyFileType,
     formatting::{CurrencyFormatting, CurrencySymbol},
-    tabs::Tabs,
     types::BankingAgency,
 };
 
@@ -116,7 +115,6 @@ impl Budgy {
                 self.settings.banking_agency = BankingAgency::default();
                 self.settings.formatting = CurrencyFormatting::default();
                 self.settings.theme = ui.ctx().system_theme().unwrap_or(Theme::Dark);
-                self.settings.current_tab = Tabs::Settings;
             }
         });
 
