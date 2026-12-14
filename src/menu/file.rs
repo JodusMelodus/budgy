@@ -1,7 +1,5 @@
 use crate::{
-    app::{Budgy, BudgyError, shortcuts::CTRL_E},
-    extra_ui::ShortcutUi as _,
-    file::BudgyFileType,
+    app::{Budgy, BudgyError, shortcuts::CTRL_E}, extra_ui::{ResponseExt as _, ShortcutUi as _}, file::BudgyFileType,
 };
 
 impl Budgy {
@@ -9,7 +7,7 @@ impl Budgy {
         ui.set_width(180.0);
         ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
 
-        if ui.button("Load previous summary").clicked() {
+        if ui.button("Load previous summary").point().clicked() {
             self.open_csv_file(BudgyFileType::Summary);
         }
 

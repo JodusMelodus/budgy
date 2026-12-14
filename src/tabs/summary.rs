@@ -7,7 +7,7 @@ use polars::{
 
 use crate::{
     app::{Budgy, BudgyError},
-    extra_ui::{DataFrameUi as _, Headings as _},
+    extra_ui::{DataFrameUi as _, Headings as _, ResponseExt as _},
     file::BudgyFileType,
 };
 
@@ -21,7 +21,7 @@ impl Budgy {
 
             ui.horizontal(|ui| {
                 ui.label("• If you have a previous summary import it here:");
-                if ui.button("Load previous summary").clicked() {
+                if ui.button("Load previous summary").point().clicked() {
                     self.open_csv_file(BudgyFileType::Summary);
                 }
             });

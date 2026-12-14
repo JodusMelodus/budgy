@@ -1,4 +1,6 @@
 use crate::app::Budgy;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::extra_ui::ResponseExt as _;
 
 impl Budgy {
     pub fn help_menu(ui: &mut egui::Ui) {
@@ -6,7 +8,7 @@ impl Budgy {
         ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
 
         #[cfg(not(target_arch = "wasm32"))]
-        if ui.button("Open WebApp").clicked() {
+        if ui.button("Open WebApp").point().clicked() {
             Self::open_web_app();
         }
     }

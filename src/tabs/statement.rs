@@ -2,7 +2,7 @@ use egui::{Button, Color32};
 
 use crate::{
     app::{Budgy, BudgyError},
-    extra_ui::{DataFrameUi as _, Headings as _},
+    extra_ui::{DataFrameUi as _, Headings as _, ResponseExt as _},
     file::BudgyFileType,
     tabs::settings::Bank,
 };
@@ -29,7 +29,9 @@ impl Budgy {
                 }
             }
 
-            if self.selected_bank == Bank::Capitec && ui.button("Import Statement").clicked() {
+            if self.selected_bank == Bank::Capitec
+                && ui.button("Import Statement").point().clicked()
+            {
                 ui.separator();
                 self.open_csv_file(BudgyFileType::Statement);
             }

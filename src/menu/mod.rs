@@ -1,4 +1,4 @@
-use crate::app::Budgy;
+use crate::{app::Budgy, extra_ui::ResponseExt as _};
 
 pub mod file;
 pub mod help;
@@ -15,11 +15,15 @@ impl Budgy {
                         if let Err(e) = self.file_menu(ui) {
                             log::error!("{e}");
                         }
-                    });
+                    })
+                    .response
+                    .point();
 
                     ui.menu_button("Help", |ui| {
                         Self::help_menu(ui);
-                    });
+                    })
+                    .response
+                    .point();
                 });
             });
     }

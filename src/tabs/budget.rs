@@ -4,7 +4,7 @@ use polars::{
 
 use crate::{
     app::{Budgy, BudgyError},
-    extra_ui::{DataFrameUi as _, Headings as _},
+    extra_ui::{DataFrameUi as _, Headings as _, ResponseExt as _},
 };
 
 impl Budgy {
@@ -23,7 +23,7 @@ impl Budgy {
             ])?;
             self.budget_df = Some(df.clone());
             self.budget_lf = Some(df.lazy());
-        } else if ui.button("Generate Blank Budget").clicked() {
+        } else if ui.button("Generate Blank Budget").point().clicked() {
             self.generate_blank_budget()?;
         }
         Ok(())

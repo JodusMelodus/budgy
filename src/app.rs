@@ -120,6 +120,8 @@ impl eframe::App for Budgy {
 
             storage.remove_string(eframe::APP_KEY);
             storage.remove_string("budget");
+            storage.remove_string("bank");
+            storage.remove_string("formatting");
             storage.flush();
             self.clear_cache = false;
             log::info!("Cleared cache");

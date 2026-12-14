@@ -1,6 +1,6 @@
 use egui::{Align, Layout, vec2};
 
-use crate::{app::Budgy, tabs::Tabs};
+use crate::{app::Budgy, extra_ui::ResponseExt as _, tabs::Tabs};
 
 trait NavigationUi {
     fn navigation_option<'a>(
@@ -23,6 +23,7 @@ impl NavigationUi for egui::Ui {
             egui::Button::new(icon).selected(selected),
         )
         .on_hover_text(on_hover_text)
+        .point()
     }
 }
 
@@ -56,6 +57,7 @@ impl Budgy {
                     } else {
                         "Collapse sidebar"
                     })
+                    .point()
                     .clicked()
                 {
                     self.nav_collapsed = !self.nav_collapsed;

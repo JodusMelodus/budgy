@@ -5,7 +5,7 @@ use strum::IntoEnumIterator as _;
 
 use crate::{
     app::{Budgy, BudgyError},
-    extra_ui::{Headings as _, SettingsItemUi as _},
+    extra_ui::{Headings as _, ResponseExt as _, SettingsItemUi as _},
     file::BudgyFileType,
     formatting::CurrencySymbol,
 };
@@ -45,16 +45,18 @@ impl Budgy {
         ui.caption("General");
 
         ui.settings_item("Theme", "Global themed used", |ui| {
-            ui.selectable_value(&mut self.theme, Theme::Light, "Light");
-            ui.selectable_value(&mut self.theme, Theme::Dark, "Dark");
+            ui.selectable_value(&mut self.theme, Theme::Light, "Light")
+                .point();
+            ui.selectable_value(&mut self.theme, Theme::Dark, "Dark")
+                .point();
             ui.separator();
-            if ui.button("System").clicked() {
+            if ui.button("System").point().clicked() {
                 self.theme = ui.ctx().system_theme().unwrap_or(Theme::Dark);
             }
         });
 
         ui.settings_item("Import budget", "Import your existing budget", |ui| {
-            if ui.button("Import").clicked() {
+            if ui.button("Import").point().clicked() {
                 self.open_csv_file(BudgyFileType::Budget);
             }
         });
@@ -63,7 +65,7 @@ impl Budgy {
             "Clear cache",
             "Clear the stored data like budget and formatting settings",
             |ui| {
-                if ui.button("Clear").clicked() {
+                if ui.button("Clear").point().clicked() {
                     #[cfg(not(target_arch = "wasm32"))]
                     if rfd::MessageDialog::new()
                         .set_title("Confirm")
@@ -98,10 +100,13 @@ impl Budgy {
                     .selected_text(format!("{:?}", self.selected_bank))
                     .show_ui(ui, |ui| {
                         for bank in Bank::iter() {
-                            ui.selectable_value(&mut self.selected_bank, bank, format!("{bank:?}"));
+                            ui.selectable_value(&mut self.selected_bank, bank, format!("{bank:?}"))
+                                .point();
                             // Add icons?
                         }
-                    });
+                    })
+                    .response
+                    .point();
             },
         );
 
@@ -116,9 +121,12 @@ impl Budgy {
                             &mut self.formatting.symbol,
                             symbol,
                             format!("{symbol:?}"),
-                        );
+                        )
+                        .point();
                     }
-                });
+                })
+                .response
+                .point();
         });
 
         Ok(())

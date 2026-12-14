@@ -1,4 +1,4 @@
-use egui::{Align, KeyboardShortcut, Layout, RichText, Ui};
+use egui::{Align, CursorIcon, KeyboardShortcut, Layout, RichText, Ui};
 use polars::datatypes::AnyValue;
 
 use crate::formatting::{CurrencyFormat as _, CurrencyFormatting};
@@ -34,7 +34,7 @@ impl ShortcutUi for Ui {
         shortcut: KeyboardShortcut,
     ) -> egui::Response {
         let button = egui::Button::new(text).shortcut_text(self.ctx().format_shortcut(&shortcut));
-        self.add(button)
+        self.add(button).point()
     }
 }
 
@@ -125,5 +125,15 @@ impl SettingsItemUi for egui::Ui {
             });
         });
         self.separator();
+    }
+}
+
+pub trait ResponseExt {
+    fn point(self) -> Self;
+}
+
+impl ResponseExt for egui::Response {
+    fn point(self) -> Self {
+        self.on_hover_cursor(CursorIcon::PointingHand)
     }
 }
