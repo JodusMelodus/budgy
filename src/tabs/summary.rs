@@ -81,7 +81,7 @@ impl Budgy {
             return Ok(());
         };
 
-        ui.display_dataframe("summary", df);
+        ui.display_dataframe("summary", df, &self.formatting);
         Ok(())
     }
 }

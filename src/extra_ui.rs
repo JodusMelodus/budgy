@@ -1,5 +1,7 @@
-use egui::{KeyboardShortcut, RichText, Ui};
+use egui::{Align, KeyboardShortcut, Layout, RichText, Ui};
 use polars::datatypes::AnyValue;
+
+use crate::formatting::{CurrencyFormat as _, CurrencyFormatting};
 
 pub trait Title {
     fn title(&mut self, text: impl Into<String>) -> egui::Response;
@@ -31,11 +33,21 @@ impl ShortcutUi for Ui {
 }
 
 pub trait DataFrameUi {
-    fn display_dataframe(&mut self, id_salt: &str, df: &polars::frame::DataFrame);
+    fn display_dataframe(
+        &mut self,
+        id_salt: &str,
+        df: &polars::frame::DataFrame,
+        format: &CurrencyFormatting,
+    );
 }
 
 impl DataFrameUi for egui::Ui {
-    fn display_dataframe(&mut self, id_salt: &str, df: &polars::frame::DataFrame) {
+    fn display_dataframe(
+        &mut self,
+        id_salt: &str,
+        df: &polars::frame::DataFrame,
+        format: &CurrencyFormatting,
+    ) {
         let height = df.height();
         let columns = df.get_columns();
 
@@ -64,7 +76,14 @@ impl DataFrameUi for egui::Ui {
                             for column in columns {
                                 row.col(|ui| {
                                     let value = column.get(row_idx).unwrap_or(AnyValue::Null);
-                                    ui.label(value.str_value());
+
+                                    if let AnyValue::Float64(v) = value {
+                                        ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
+                                            ui.label(v.as_currency(format));
+                                        });
+                                    } else {
+                                        ui.label(value.str_value());
+                                    }
                                 });
                             }
                         });

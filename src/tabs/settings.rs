@@ -7,16 +7,18 @@ use crate::{
     app::{Budgy, BudgyError},
     extra_ui::Title as _,
     file::BudgyFileType,
+    formatting::CurrencySymbol,
 };
 
 #[derive(
-    Serialize, Deserialize, PartialEq, Eq, Clone, Copy, derive_more::Debug, strum::EnumIter,
+    Serialize, Deserialize, PartialEq, Eq, Clone, Copy, derive_more::Debug, strum::EnumIter, Default,
 )]
 pub enum Bank {
     #[debug("ABSA")]
     Absa,
     #[debug("Discovery Bank")]
     Discovery,
+    #[default]
     #[debug("Capitec")]
     Capitec,
     #[debug("FNB")]
@@ -105,9 +107,9 @@ impl Budgy {
 
                 ui.vertical(|ui| {
                     #[cfg(not(target_arch = "wasm32"))]
-                    ui.title("Clear Application Cache");
+                    ui.title("Clear application cache");
                     #[cfg(target_arch = "wasm32")]
-                    ui.title("Clear Browser Cache");
+                    ui.title("Clear browser cache");
                     ui.label("Clear the stored data in your cache. Like your budget.");
                 });
             });
@@ -117,7 +119,7 @@ impl Budgy {
 
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ComboBox::from_label("")
+                ComboBox::new("bank selection", "")
                     .selected_text(format!("{:?}", self.selected_bank))
                     .show_ui(ui, |ui| {
                         for bank in Bank::iter() {
@@ -128,8 +130,32 @@ impl Budgy {
                     });
 
                 ui.vertical(|ui| {
-                    ui.title("Select Bank");
+                    ui.title("Select bank");
                     ui.label("Select your bank so that Budgy can parse the statement correctly");
+                });
+            });
+        });
+
+        ui.separator();
+
+        ui.title("Formatting");
+        ui.horizontal(|ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ComboBox::new("currency symbol", "")
+                    .selected_text(format!("{:?}", self.formatting.symbol))
+                    .show_ui(ui, |ui| {
+                        for symbol in CurrencySymbol::iter() {
+                            ui.selectable_value(
+                                &mut self.formatting.symbol,
+                                symbol,
+                                format!("{symbol:?}"),
+                            );
+                        }
+                    });
+
+                ui.vertical(|ui| {
+                    ui.title("Currency symbol");
+                    ui.label("The currency symbol you would like to use everywhere");
                 });
             });
         });

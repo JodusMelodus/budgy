@@ -7,6 +7,7 @@ use thiserror::Error;
 use crate::{
     app::shortcuts::CTRL_E,
     file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary},
+    formatting::CurrencyFormatting,
     tabs::{Tabs, settings::Bank},
 };
 
@@ -51,6 +52,7 @@ pub struct Budgy {
 
     pub budget: Budget,
     pub selected_bank: Bank,
+    pub formatting: CurrencyFormatting,
     pub error: Option<String>,
 
     pub nav_collapsed: bool,
@@ -61,10 +63,23 @@ pub struct Budgy {
 impl Budgy {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let (tx, rx) = channel();
+
         let budget = if let Some(storage) = cc.storage {
             eframe::get_value::<Budget>(storage, "budget").unwrap_or_default()
         } else {
             Budget::default()
+        };
+
+        let selected_bank = if let Some(storage) = cc.storage {
+            eframe::get_value::<Bank>(storage, "bank").unwrap_or_default()
+        } else {
+            Bank::default()
+        };
+
+        let formatting = if let Some(storage) = cc.storage {
+            eframe::get_value::<CurrencyFormatting>(storage, "formatting").unwrap_or_default()
+        } else {
+            CurrencyFormatting::default()
         };
 
         Self {
@@ -84,7 +99,8 @@ impl Budgy {
             rx,
 
             budget,
-            selected_bank: Bank::Capitec,
+            selected_bank,
+            formatting,
             error: None,
 
             nav_collapsed: false,
@@ -132,6 +148,7 @@ impl eframe::App for Budgy {
             log::info!("Saved successfully!");
         }
         eframe::set_value(storage, "bank", &self.selected_bank);
+        eframe::set_value(storage, "formatting", &self.formatting);
     }
 
     fn auto_save_interval(&self) -> core::time::Duration {

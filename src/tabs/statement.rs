@@ -13,7 +13,7 @@ impl Budgy {
         ui.separator();
 
         if let Some(df) = &self.statement_df {
-            ui.display_dataframe("statement", df);
+            ui.display_dataframe("statement", df, &self.formatting);
         } else if let Some(lf) = self.statement_lf.clone() {
             self.statement_df = Some(lf.collect()?);
         } else {
