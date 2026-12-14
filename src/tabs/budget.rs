@@ -10,7 +10,7 @@ use crate::{
 
 impl Budgy {
     pub fn display_budget_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
-        ui.tab(|ui| {
+        ui.tab(1.1, |ui| {
             ui.title("Budget");
             ui.separator();
 

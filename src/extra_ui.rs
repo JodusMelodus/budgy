@@ -23,7 +23,7 @@ pub trait UiExt {
         description: &str,
         add_contents: impl FnOnce(&mut Self) -> R,
     );
-    fn tab<R>(&mut self, add_contents: impl FnOnce(&mut Self) -> R) -> R;
+    fn tab<R>(&mut self, scale: f32, add_contents: impl FnOnce(&mut Self) -> R) -> R;
 }
 
 impl UiExt for egui::Ui {
@@ -114,7 +114,7 @@ impl UiExt for egui::Ui {
         self.separator();
     }
 
-    fn tab<R>(&mut self, add_contents: impl FnOnce(&mut Self) -> R) -> R {
+    fn tab<R>(&mut self, scale: f32, add_contents: impl FnOnce(&mut Self) -> R) -> R {
         let rect = self.ctx().content_rect();
         let is_portrait = rect.width() < rect.height();
 
@@ -122,7 +122,7 @@ impl UiExt for egui::Ui {
             let width = if is_portrait {
                 ui.available_width()
             } else {
-                ui.available_width() / 1.1
+                ui.available_width() / scale
             };
 
             ui.allocate_ui_with_layout(

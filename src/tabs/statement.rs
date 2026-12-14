@@ -9,7 +9,7 @@ use crate::{
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
-        ui.tab(|ui| {
+        ui.tab(1.1,|ui| {
             ui.title("Statement");
             ui.separator();
 
