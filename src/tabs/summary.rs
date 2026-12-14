@@ -15,8 +15,7 @@ use crate::{
 impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
-            ui.title("Summary");
-            ui.separator();
+            ui.caption("Summary");
 
             let Some(df) = &self.summary else {
                 ui.spacing_mut().item_spacing = egui::vec2(5.0, 10.0);

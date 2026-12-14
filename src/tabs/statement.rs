@@ -10,8 +10,7 @@ use crate::{
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
-            ui.title("Statement");
-            ui.separator();
+            ui.caption("Statement");
 
             if let Some(df) = &self.statement_df {
                 ui.display_dataframe("statement", df, &self.settings.formatting);
@@ -43,6 +42,8 @@ impl Budgy {
     }
 
     fn capitec_steps(ui: &mut egui::Ui) {
+        ui.title("Capitec");
+        ui.heading("Mobile Banking");
         ui.label(
             "• Open your Capitec Banking app and navigate to the account you'd like to budget for",
         );
@@ -58,5 +59,20 @@ impl Budgy {
             ui.label("button to export your statement as a CSV file");
         });
         ui.label("• Import your exported statement using the button below");
+
+        ui.heading("Online Banking");
+        ui.label("• Sign in to Capitec Online Banking");
+        ui.label("• Select the account you wish to budget for");
+        ui.horizontal(|ui| {
+            ui.label("• Scroll down to the bottom and click on");
+            ui.link("View the transaction history for this account >")
+                .clicked();
+        });
+        ui.horizontal(|ui| {
+            ui.label("• Scroll down to the bottom and click on");
+            ui.link("Download the transaction history >").clicked();
+        });
+        ui.label("• Download the transaction history");
+        ui.label("• Choose the CSV option when prompted and press download");
     }
 }

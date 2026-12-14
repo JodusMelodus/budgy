@@ -11,8 +11,7 @@ use crate::{
 impl Budgy {
     pub fn display_budget_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
-            ui.title("Budget");
-            ui.separator();
+            ui.caption("Budget");
 
             if let Some(df) = &self.budget_df {
                 ui.display_dataframe("budget", df, &self.settings.formatting);
