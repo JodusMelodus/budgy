@@ -3,13 +3,19 @@ use polars::datatypes::AnyValue;
 
 use crate::formatting::{CurrencyFormat as _, CurrencyFormatting};
 
-pub trait Title {
+pub trait Headings {
     fn title(&mut self, text: impl Into<String>) -> egui::Response;
+    fn caption(&mut self, text: impl Into<String>) -> egui::Response;
 }
 
-impl Title for egui::Ui {
+impl Headings for egui::Ui {
     fn title(&mut self, text: impl Into<String>) -> egui::Response {
         self.heading(RichText::new(text).strong())
+    }
+
+    fn caption(&mut self, text: impl Into<String>) -> egui::Response {
+        self.vertical_centered(|ui| ui.heading(RichText::new(text).strong()));
+        self.separator()
     }
 }
 
@@ -89,5 +95,35 @@ impl DataFrameUi for egui::Ui {
                         });
                     });
             });
+    }
+}
+
+pub trait SettingsItemUi {
+    fn settings_item<R>(
+        &mut self,
+        title: &str,
+        description: &str,
+        add_contents: impl FnOnce(&mut Self) -> R,
+    );
+}
+
+impl SettingsItemUi for egui::Ui {
+    fn settings_item<R>(
+        &mut self,
+        title: &str,
+        description: &str,
+        add_contents: impl FnOnce(&mut Self) -> R,
+    ) {
+        self.horizontal(|ui| {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                add_contents(ui);
+
+                ui.vertical(|ui| {
+                    ui.title(title);
+                    ui.label(description);
+                });
+            });
+        });
+        self.separator();
     }
 }

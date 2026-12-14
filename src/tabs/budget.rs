@@ -4,7 +4,7 @@ use polars::{
 
 use crate::{
     app::{Budgy, BudgyError},
-    extra_ui::{DataFrameUi as _, Title as _},
+    extra_ui::{DataFrameUi as _, Headings as _},
 };
 
 impl Budgy {
