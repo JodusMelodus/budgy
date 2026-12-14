@@ -1,7 +1,9 @@
 use polars::{
     chunked_array::ops::SortMultipleOptions,
     datatypes::DataType,
-    lazy::dsl::{col, concat},
+    lazy::{
+        dsl::{col, concat, lit}
+    },
     prelude::UnionArgs,
 };
 
@@ -58,12 +60,21 @@ impl Budgy {
                     log::info!("No previous summary");
                 }
 
-                self.summary = Some(result.collect()?);
+                let mut summary = result.clone().collect()?;
+                let totals = result
+                    .drop(["Category"])
+                    .select([col("*").sum()])
+                    .with_column(lit("Total").alias("Category"))
+                    .select([col("Category"), col("*").exclude(["Category"])])
+                    .collect()?;
+                summary = summary.vstack(&totals)?;
+
+                self.summary = Some(summary);
             }
             return Ok(());
         };
 
-        ui.display_dataframe(df);
+        ui.display_dataframe("summary", df);
         Ok(())
     }
 }

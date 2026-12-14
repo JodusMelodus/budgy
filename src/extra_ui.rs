@@ -31,41 +31,44 @@ impl ShortcutUi for Ui {
 }
 
 pub trait DataFrameUi {
-    fn display_dataframe(&mut self, df: &polars::frame::DataFrame);
+    fn display_dataframe(&mut self, id_salt: &str, df: &polars::frame::DataFrame);
 }
 
 impl DataFrameUi for egui::Ui {
-    fn display_dataframe(&mut self, df: &polars::frame::DataFrame) {
+    fn display_dataframe(&mut self, id_salt: &str, df: &polars::frame::DataFrame) {
         let height = df.height();
         let columns = df.get_columns();
 
-        egui::ScrollArea::horizontal().show(self, |ui| {
-            ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
+        egui::ScrollArea::horizontal()
+            .id_salt(id_salt)
+            .show(self, |ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
 
-            egui_extras::TableBuilder::new(ui)
-                .striped(true)
-                .resizable(true)
-                .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
-                .columns(egui_extras::Column::auto(), columns.len())
-                .header(20.0, |mut header| {
-                    for col in columns {
-                        header.col(|ui| {
-                            ui.strong(col.name().as_str());
-                        });
-                    }
-                })
-                .body(|body| {
-                    body.rows(22.0, height, |mut row| {
-                        let row_idx = row.index();
-
-                        for column in columns {
-                            row.col(|ui| {
-                                let value = column.get(row_idx).unwrap_or(AnyValue::Null);
-                                ui.label(value.str_value());
+                egui_extras::TableBuilder::new(ui)
+                    .id_salt(id_salt)
+                    .striped(true)
+                    .resizable(true)
+                    .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
+                    .columns(egui_extras::Column::auto(), columns.len())
+                    .header(20.0, |mut header| {
+                        for col in columns {
+                            header.col(|ui| {
+                                ui.strong(col.name().as_str());
                             });
                         }
+                    })
+                    .body(|body| {
+                        body.rows(22.0, height, |mut row| {
+                            let row_idx = row.index();
+
+                            for column in columns {
+                                row.col(|ui| {
+                                    let value = column.get(row_idx).unwrap_or(AnyValue::Null);
+                                    ui.label(value.str_value());
+                                });
+                            }
+                        });
                     });
-                });
-        });
+            });
     }
 }

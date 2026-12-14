@@ -13,7 +13,7 @@ impl Budgy {
         ui.separator();
 
         if let Some(df) = &self.budget_df {
-            ui.display_dataframe(df);
+            ui.display_dataframe("budget", df);
         } else if let Some(lf) = self.budget_lf.clone() {
             self.budget_df = Some(lf.collect()?);
         } else if !self.budget.categories.is_empty() {
