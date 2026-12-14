@@ -31,7 +31,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "cargo fmt --all & packager --release",
+			"command": "cargo fmt --all & cargo packager --release",
 			"problemMatcher": [],
 			"label": "Budgy: Build Installer"
 		}
