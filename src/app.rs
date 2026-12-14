@@ -1,4 +1,4 @@
-use egui::{Theme, vec2};
+use egui::vec2;
 use polars::{error::PolarsError, frame::DataFrame, lazy::frame::LazyFrame};
 use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -7,8 +7,8 @@ use thiserror::Error;
 use crate::{
     app::shortcuts::CTRL_E,
     file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary},
-    formatting::CurrencyFormatting,
-    tabs::{Tabs, settings::Bank},
+    settings::Settings,
+    tabs::Tabs,
 };
 
 pub mod shortcuts {
@@ -27,85 +27,43 @@ pub enum BudgyError {
     MissingFrame(String),
 }
 
-#[derive(Debug, serde::Serialize, serde::Deserialize, Default)]
-pub struct Budget {
-    pub categories: Vec<String>,
-    pub amounts: Vec<f64>,
-}
-
 pub struct Budgy {
     pub summary: Option<DataFrame>,
-
     pub budget_df: Option<DataFrame>,
     pub budget_lf: Option<LazyFrame>,
-
     pub statement_df: Option<DataFrame>,
     pub statement_lf: Option<LazyFrame>,
-
     pub previous_summary_lf: Option<LazyFrame>,
-
-    pub current_tab: Tabs,
-
     // File picking
     pub tx: Sender<ImportFile>,
     rx: Receiver<ImportFile>,
-
-    pub budget: Budget,
-    pub selected_bank: Bank,
-    pub formatting: CurrencyFormatting,
     pub error: Option<String>,
-
-    pub nav_collapsed: bool,
-    pub theme: Theme,
     pub clear_cache: bool,
+    pub settings: Settings,
 }
 
 impl Budgy {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let (tx, rx) = channel();
 
-        let budget = if let Some(storage) = cc.storage {
-            eframe::get_value::<Budget>(storage, "budget").unwrap_or_default()
+        let settings = if let Some(storage) = cc.storage {
+            eframe::get_value::<Settings>(storage, eframe::APP_KEY).unwrap_or_default()
         } else {
-            Budget::default()
-        };
-
-        let selected_bank = if let Some(storage) = cc.storage {
-            eframe::get_value::<Bank>(storage, "bank").unwrap_or_default()
-        } else {
-            Bank::default()
-        };
-
-        let formatting = if let Some(storage) = cc.storage {
-            eframe::get_value::<CurrencyFormatting>(storage, "formatting").unwrap_or_default()
-        } else {
-            CurrencyFormatting::default()
+            Settings::default()
         };
 
         Self {
             summary: None,
-
             budget_df: None,
             budget_lf: None,
-
             statement_df: None,
             statement_lf: None,
-
             previous_summary_lf: None,
-
-            current_tab: Tabs::Statement,
-
             tx,
             rx,
-
-            budget,
-            selected_bank,
-            formatting,
             error: None,
-
-            nav_collapsed: false,
-            theme: cc.egui_ctx.system_theme().unwrap_or(Theme::Dark),
             clear_cache: false,
+            settings,
         }
     }
 }
@@ -113,15 +71,12 @@ impl Budgy {
 impl eframe::App for Budgy {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         if self.clear_cache {
-            self.budget.categories = Vec::new();
-            self.budget.amounts = Vec::new();
+            self.settings.budget.categories = Vec::new();
+            self.settings.budget.amounts = Vec::new();
             self.budget_df = None;
             self.budget_lf = None;
 
             storage.remove_string(eframe::APP_KEY);
-            storage.remove_string("budget");
-            storage.remove_string("bank");
-            storage.remove_string("formatting");
             storage.flush();
             self.clear_cache = false;
             log::info!("Cleared cache");
@@ -143,14 +98,12 @@ impl eframe::App for Budgy {
                 .map(|v| v.unwrap_or_default())
                 .collect::<Vec<f64>>();
 
-            self.budget.categories = category;
-            self.budget.amounts = budget_amount;
+            self.settings.budget.categories = category;
+            self.settings.budget.amounts = budget_amount;
 
-            eframe::set_value(storage, "budget", &self.budget);
             log::info!("Saved successfully!");
         }
-        eframe::set_value(storage, "bank", &self.selected_bank);
-        eframe::set_value(storage, "formatting", &self.formatting);
+        eframe::set_value(storage, eframe::APP_KEY, &self.settings);
     }
 
     fn auto_save_interval(&self) -> core::time::Duration {
@@ -158,7 +111,7 @@ impl eframe::App for Budgy {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
-        ui.ctx().set_theme(self.theme);
+        ui.ctx().set_theme(self.settings.theme);
 
         if ui.ctx().input_mut(|i| i.consume_shortcut(&CTRL_E)) {
             self.export_csv()
@@ -173,8 +126,8 @@ impl eframe::App for Budgy {
                     self.budget_lf = import_budget(file.bytes)
                         .map_err(|e| self.error = Some(e.to_string()))
                         .ok();
-                    self.budget.categories = Vec::new();
-                    self.budget.amounts = Vec::new();
+                    self.settings.budget.categories = Vec::new();
+                    self.settings.budget.amounts = Vec::new();
                 }
                 BudgyFileType::Statement => {
                     self.statement_df = None;
@@ -197,7 +150,7 @@ impl eframe::App for Budgy {
         egui::CentralPanel::default().show(ui, |ui| {
             ui.spacing_mut().button_padding = vec2(8.0, 4.0);
 
-            if let Err(e) = match self.current_tab {
+            if let Err(e) = match self.settings.current_tab {
                 Tabs::Statement => self.display_statement_tab(ui),
                 Tabs::Summary => self.display_summary_tab(ui),
                 Tabs::Budget => self.display_budget_tab(ui),

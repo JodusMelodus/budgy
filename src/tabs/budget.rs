@@ -13,13 +13,13 @@ impl Budgy {
         ui.separator();
 
         if let Some(df) = &self.budget_df {
-            ui.display_dataframe("budget", df, &self.formatting);
+            ui.display_dataframe("budget", df, &self.settings.formatting);
         } else if let Some(lf) = self.budget_lf.clone() {
             self.budget_df = Some(lf.collect()?);
-        } else if !self.budget.categories.is_empty() {
+        } else if !self.settings.budget.categories.is_empty() {
             let df = DataFrame::new(vec![
-                Series::new("Category".into(), self.budget.categories.clone()).into(),
-                Series::new("Budget Amount".into(), self.budget.amounts.clone()).into(),
+                Series::new("Category".into(), self.settings.budget.categories.clone()).into(),
+                Series::new("Budget Amount".into(), self.settings.budget.amounts.clone()).into(),
             ])?;
             self.budget_df = Some(df.clone());
             self.budget_lf = Some(df.lazy());

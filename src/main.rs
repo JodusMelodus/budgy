@@ -7,7 +7,9 @@ mod file;
 mod formatting;
 mod menu;
 mod navigation;
+mod settings;
 mod tabs;
+mod types;
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {

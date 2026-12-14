@@ -30,7 +30,11 @@ impl NavigationUi for egui::Ui {
 impl Budgy {
     pub fn navigation(&mut self, ui: &mut egui::Ui) {
         egui::Panel::left("navigation")
-            .exact_size(if self.nav_collapsed { 70.0 } else { 180.0 })
+            .exact_size(if self.settings.navigation_collapsed {
+                70.0
+            } else {
+                180.0
+            })
             .show_separator_line(false)
             .resizable(false)
             .show(ui, |ui| {
@@ -46,13 +50,13 @@ impl Budgy {
                 if ui
                     .add_sized(
                         vec2(70.0 - ui.spacing().button_padding.x, 30.0),
-                        egui::Button::new(if self.nav_collapsed {
+                        egui::Button::new(if self.settings.navigation_collapsed {
                             "▶️"
                         } else {
                             "◀️"
                         }),
                     )
-                    .on_hover_text(if self.nav_collapsed {
+                    .on_hover_text(if self.settings.navigation_collapsed {
                         "Expand sidebar"
                     } else {
                         "Collapse sidebar"
@@ -60,64 +64,68 @@ impl Budgy {
                     .point()
                     .clicked()
                 {
-                    self.nav_collapsed = !self.nav_collapsed;
+                    self.settings.navigation_collapsed = !self.settings.navigation_collapsed;
                 }
             });
 
             if ui
                 .navigation_option(
-                    if self.nav_collapsed {
+                    if self.settings.navigation_collapsed {
                         "📄"
                     } else {
                         "Statement"
                     },
                     "Statement",
-                    self.current_tab == Tabs::Statement,
+                    self.settings.current_tab == Tabs::Statement,
                 )
                 .clicked()
             {
-                self.current_tab = Tabs::Statement;
+                self.settings.current_tab = Tabs::Statement;
             }
 
             if ui
                 .navigation_option(
-                    if self.nav_collapsed { "💳" } else { "Budget" },
+                    if self.settings.navigation_collapsed {
+                        "💳"
+                    } else {
+                        "Budget"
+                    },
                     "Budget",
-                    self.current_tab == Tabs::Budget,
+                    self.settings.current_tab == Tabs::Budget,
                 )
                 .clicked()
             {
-                self.current_tab = Tabs::Budget;
+                self.settings.current_tab = Tabs::Budget;
             }
 
             if ui
                 .navigation_option(
-                    if self.nav_collapsed {
+                    if self.settings.navigation_collapsed {
                         "📨"
                     } else {
                         "Summary"
                     },
                     "Summary",
-                    self.current_tab == Tabs::Summary,
+                    self.settings.current_tab == Tabs::Summary,
                 )
                 .clicked()
             {
-                self.current_tab = Tabs::Summary;
+                self.settings.current_tab = Tabs::Summary;
             }
 
             if ui
                 .navigation_option(
-                    if self.nav_collapsed {
+                    if self.settings.navigation_collapsed {
                         "⚙️"
                     } else {
                         "Settings"
                     },
                     "Settings",
-                    self.current_tab == Tabs::Settings,
+                    self.settings.current_tab == Tabs::Settings,
                 )
                 .clicked()
             {
-                self.current_tab = Tabs::Settings;
+                self.settings.current_tab = Tabs::Settings;
             }
         });
     }

@@ -4,7 +4,7 @@ use crate::{
     app::{Budgy, BudgyError},
     extra_ui::{DataFrameUi as _, Headings as _, ResponseExt as _},
     file::BudgyFileType,
-    tabs::settings::Bank,
+    types::BankingAgency,
 };
 
 impl Budgy {
@@ -13,23 +13,23 @@ impl Budgy {
         ui.separator();
 
         if let Some(df) = &self.statement_df {
-            ui.display_dataframe("statement", df, &self.formatting);
+            ui.display_dataframe("statement", df, &self.settings.formatting);
         } else if let Some(lf) = self.statement_lf.clone() {
             self.statement_df = Some(lf.collect()?);
         } else {
             ui.spacing_mut().item_spacing = egui::vec2(5.0, 10.0);
 
-            match self.selected_bank {
-                Bank::Capitec => Self::capitec_steps(ui),
+            match self.settings.banking_agency {
+                BankingAgency::Capitec => Self::capitec_steps(ui),
                 _ => {
                     ui.colored_label(
                         Color32::DARK_RED,
-                        format!("{:?} is not yet supported", self.selected_bank),
+                        format!("{:?} is not yet supported", self.settings.banking_agency),
                     );
                 }
             }
 
-            if self.selected_bank == Bank::Capitec
+            if self.settings.banking_agency == BankingAgency::Capitec
                 && ui.button("Import Statement").point().clicked()
             {
                 ui.separator();

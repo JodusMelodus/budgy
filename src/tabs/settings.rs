@@ -1,37 +1,15 @@
 use egui::{ComboBox, Theme, vec2};
 use rfd::{MessageButtons, MessageDialogResult};
-use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator as _;
 
 use crate::{
     app::{Budgy, BudgyError},
     extra_ui::{Headings as _, ResponseExt as _, SettingsItemUi as _},
     file::BudgyFileType,
-    formatting::CurrencySymbol,
+    formatting::{CurrencyFormatting, CurrencySymbol},
+    tabs::Tabs,
+    types::BankingAgency,
 };
-
-#[derive(
-    Serialize, Deserialize, PartialEq, Eq, Clone, Copy, derive_more::Debug, strum::EnumIter, Default,
-)]
-pub enum Bank {
-    #[debug("ABSA")]
-    Absa,
-    #[debug("Discovery Bank")]
-    Discovery,
-    #[default]
-    #[debug("Capitec")]
-    Capitec,
-    #[debug("FNB")]
-    Fnb,
-    #[debug("GoTyme Bank")]
-    GoTyme,
-    #[debug("Investec")]
-    Investec,
-    #[debug("Nedbank")]
-    Nedbank,
-    #[debug("Standard Bank")]
-    Standard,
-}
 
 impl Budgy {
     #[expect(clippy::unnecessary_wraps)]
@@ -45,13 +23,13 @@ impl Budgy {
         ui.caption("General");
 
         ui.settings_item("Theme", "Global themed used", |ui| {
-            ui.selectable_value(&mut self.theme, Theme::Light, "Light")
+            ui.selectable_value(&mut self.settings.theme, Theme::Light, "Light")
                 .point();
-            ui.selectable_value(&mut self.theme, Theme::Dark, "Dark")
+            ui.selectable_value(&mut self.settings.theme, Theme::Dark, "Dark")
                 .point();
             ui.separator();
             if ui.button("System").point().clicked() {
-                self.theme = ui.ctx().system_theme().unwrap_or(Theme::Dark);
+                self.settings.theme = ui.ctx().system_theme().unwrap_or(Theme::Dark);
             }
         });
 
@@ -92,16 +70,22 @@ impl Budgy {
             },
         );
 
+        ui.caption("Formatting");
+
         ui.settings_item(
             "Select bank",
             "Select your bank so the statements can be parsed correctly",
             |ui| {
                 ComboBox::new("bank selection", "")
-                    .selected_text(format!("{:?}", self.selected_bank))
+                    .selected_text(format!("{:?}", self.settings.banking_agency))
                     .show_ui(ui, |ui| {
-                        for bank in Bank::iter() {
-                            ui.selectable_value(&mut self.selected_bank, bank, format!("{bank:?}"))
-                                .point();
+                        for bank in BankingAgency::iter() {
+                            ui.selectable_value(
+                                &mut self.settings.banking_agency,
+                                bank,
+                                format!("{bank:?}"),
+                            )
+                            .point();
                             // Add icons?
                         }
                     })
@@ -110,15 +94,13 @@ impl Budgy {
             },
         );
 
-        ui.caption("Formatting");
-
         ui.settings_item("Currency symbol", "The currency symbol used", |ui| {
             ComboBox::new("currency symbol", "")
-                .selected_text(format!("{:?}", self.formatting.symbol))
+                .selected_text(format!("{:?}", self.settings.formatting.symbol))
                 .show_ui(ui, |ui| {
                     for symbol in CurrencySymbol::iter() {
                         ui.selectable_value(
-                            &mut self.formatting.symbol,
+                            &mut self.settings.formatting.symbol,
                             symbol,
                             format!("{symbol:?}"),
                         )
@@ -127,6 +109,15 @@ impl Budgy {
                 })
                 .response
                 .point();
+        });
+
+        ui.vertical_centered(|ui| {
+            if ui.button("Reset to defauls").point().clicked() {
+                self.settings.banking_agency = BankingAgency::default();
+                self.settings.formatting = CurrencyFormatting::default();
+                self.settings.theme = ui.ctx().system_theme().unwrap_or(Theme::Dark);
+                self.settings.current_tab = Tabs::Settings;
+            }
         });
 
         Ok(())
