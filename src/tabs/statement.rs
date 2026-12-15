@@ -1,4 +1,4 @@
-use egui::{Button, Color32};
+use egui::{Align, Button, Color32, Layout, vec2};
 
 use crate::{
     app::Budgy,
@@ -11,13 +11,34 @@ impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
             ui.caption("Statement");
+            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                ui.menu_button("Options", |ui| {
+                    ui.spacing_mut().item_spacing = vec2(0.0, 10.0);
+                    ui.spacing_mut().button_padding = vec2(8.0, 4.0);
+                    ui.set_width(120.0);
 
-            if let Some(df) = &self.statement_df {
-                ui.display_dataframe("statement", df, &self.settings.formatting);
-            } else if let Some(lf) = self.statement_lf.clone() {
-                self.statement_df = Some(lf.collect()?);
+                    if ui.button("Import").point().clicked() {
+                        self.open_csv_file(BudgyFileType::Statement);
+                    }
+                    if ui
+                        .checkbox(&mut self.statement.edit_mode, "Edit mode")
+                        .point()
+                        .changed()
+                    {
+                        self.summary.df = None;
+                    }
+                    if ui.button("Close").point().clicked() {
+                        self.statement.df = None;
+                    }
+                })
+                .response
+                .point();
+            });
+            ui.separator();
+
+            if ui.display_table("statement", &mut self.statement, &self.settings.formatting)? {
             } else {
-                ui.spacing_mut().item_spacing = egui::vec2(5.0, 10.0);
+                ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
 
                 match self.settings.banking_agency {
                     BankingAgency::Capitec => Self::capitec_steps(ui),

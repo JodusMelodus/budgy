@@ -4,7 +4,7 @@ pub mod file;
 pub mod help;
 
 impl Budgy {
-    pub fn menu(&self, ui: &mut egui::Ui) {
+    pub fn menu(ui: &mut egui::Ui) {
         egui::Panel::top("Menu")
             .show_separator_line(false)
             .show(ui, |ui| {
@@ -12,9 +12,7 @@ impl Budgy {
                     ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
 
                     ui.menu_button("File", |ui| {
-                        if let Err(e) = self.file_menu(ui) {
-                            log::error!("{e}");
-                        }
+                        Self::file_menu(ui);
                     })
                     .response
                     .point();

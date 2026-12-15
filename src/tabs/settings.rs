@@ -5,7 +5,6 @@ use strum::IntoEnumIterator as _;
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
-    file::BudgyFileType,
     formatting::{CurrencyFormatting, CurrencySymbol},
     types::{BankingAgency, BudgyError},
 };
@@ -30,12 +29,6 @@ impl Budgy {
                 ui.separator();
                 if ui.button("System").point().clicked() {
                     self.settings.theme = ui.ctx().system_theme().unwrap_or(Theme::Dark);
-                }
-            });
-
-            ui.settings_item("Import budget", "Import your existing budget", |ui| {
-                if ui.button("Import").point().clicked() {
-                    self.open_csv_file(BudgyFileType::Budget);
                 }
             });
 
