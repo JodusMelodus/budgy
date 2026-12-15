@@ -112,14 +112,17 @@ impl Budgy {
         let df = if let Some(df) = self.budget.df.clone() {
             df
         } else {
-            let mut df = DataFrame::new(vec![
-                Series::new_empty("Category".into(), &DataType::String).into(),
-                Series::new_empty("Budget Amount".into(), &DataType::Float64).into(),
-            ])?;
+            let mut df = DataFrame::new(
+                0,
+                vec![
+                    Series::new_empty("Category".into(), &DataType::String).into(),
+                    Series::new_empty("Budget Amount".into(), &DataType::Float64).into(),
+                ],
+            )?;
 
             let place_holder = if let Some(statement) = &self.statement.df {
                 let chunked_array = statement.column("Category")?.unique()?.str()?.drop_nulls();
-                let categories = chunked_array.into_no_null_iter().collect::<Vec<&str>>();
+                let categories = chunked_array.no_null_iter().collect::<Vec<&str>>();
                 let len = categories.len();
 
                 df!(

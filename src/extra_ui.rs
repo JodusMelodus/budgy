@@ -65,7 +65,7 @@ impl UiExt for egui::Ui {
 
         if let Some(df) = &table.df {
             let height = df.height();
-            let columns = df.get_columns();
+            let columns = df.columns();
             let edit_mode = table.edit_mode;
             let buffers = &mut table.edits;
 
@@ -188,7 +188,7 @@ impl ResponseExt for egui::Response {
 }
 
 fn apply_edit(df: &mut DataFrame, row: usize, col: usize, text: &str) -> Result<(), BudgyError> {
-    let column = &df.get_columns()[col];
+    let column = &df.columns()[col];
     let new = match column.dtype() {
         DataType::Float64 => {
             let mut v: Vec<Option<f64>> = column.f64()?.iter().collect();

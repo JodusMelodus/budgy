@@ -3,7 +3,7 @@ use polars::{
     chunked_array::ops::SortMultipleOptions,
     datatypes::DataType,
     lazy::{
-        dsl::{col, concat, lit},
+        dsl::{all, by_name, col, concat, lit},
         frame::IntoLazy as _,
     },
     prelude::UnionArgs,
@@ -91,10 +91,12 @@ impl Budgy {
                         }
 
                         let mut summary = result.clone().collect()?;
+                        let non_cat = all() - by_name(["Category"], true, false);
+
                         let totals = result
-                            .select([col("*").exclude(["Category"]).sum()])
+                            .select([non_cat.clone().as_expr().sum()])
                             .with_column(lit("Total").alias("Category"))
-                            .select([col("Category"), col("*").exclude(["Category"])])
+                            .select([col("Category"), non_cat.as_expr()])
                             .collect()?;
                         summary = summary.vstack(&totals)?;
 
