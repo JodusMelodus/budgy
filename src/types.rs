@@ -2,7 +2,10 @@ use std::collections::HashMap;
 
 use polars::{error::PolarsError, frame::DataFrame};
 
-use crate::{app::Budgy, file::{BudgyFileError, BudgyFileType, ImportFile, import_csv_file}};
+use crate::{
+    app::Budgy,
+    file::{BudgyFileError, BudgyFileType, ImportFile, import_csv_file},
+};
 
 #[derive(
     serde::Serialize,
