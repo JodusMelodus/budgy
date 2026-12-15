@@ -3,3 +3,6 @@ rustflags = ['--cfg', 'getrandom_backend="wasm_js"']
 
 [env]
 POLARS_FMT_MAX_COLS = "-1"
+
+[build]
+jobs = 6
