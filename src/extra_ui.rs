@@ -66,79 +66,74 @@ impl UiExt for egui::Ui {
     ) -> Result<bool, BudgyError> {
         let mut commits = Vec::new();
 
-        if let Some(df) = &mut table.df {
-            for (column, sort) in &table.sorting {
-                df.sort_in_place(
-                    [column],
-                    SortMultipleOptions::default().with_order_descending(*sort),
-                )
-                .expect("Sorting failed");
-            }
-
-            let height = df.height();
-            let columns = df.get_columns();
-            let edit_mode = table.edit_mode;
-            let buffers = &mut table.edits;
-
-            egui::ScrollArea::horizontal()
-                .content_margin(Margin::same(10))
-                .id_salt(id_salt)
-                .show(self, |ui| {
-                    ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
-
-                    egui_extras::TableBuilder::new(ui)
-                        .id_salt(id_salt)
-                        .striped(true)
-                        .resizable(true)
-                        .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
-                        .columns(egui_extras::Column::auto(), columns.len())
-                        .header(20.0, |mut header| {
-                            for col in columns {
-                                header.col(|ui| {
-                                    ui.column_options(&mut table.sorting, col);
-                                });
-                            }
-                        })
-                        .body(|body| {
-                            body.rows(22.0, height, |mut row| {
-                                let row_idx = row.index();
-
-                                for (col_idx, column) in columns.iter().enumerate() {
-                                    row.col(|ui| {
-                                        let value = column.get(row_idx).unwrap_or(AnyValue::Null);
-
-                                        if edit_mode {
-                                            let buf = buffers
-                                                .entry((row_idx, col_idx))
-                                                .or_insert_with(|| value.str_value().to_string());
-
-                                            if ui.text_edit_singleline(buf).lost_focus() {
-                                                commits.push((row_idx, col_idx, buf.clone()));
-                                            }
-                                        } else if let AnyValue::Float64(v) = value {
-                                            ui.with_layout(
-                                                Layout::right_to_left(Align::Max),
-                                                |ui| {
-                                                    ui.label(v.as_currency(format));
-                                                },
-                                            );
-                                        } else {
-                                            ui.label(value.str_value());
-                                        }
-                                    });
-                                }
-                            });
-                        });
-                });
-        } else {
+        let Some(df) = &mut table.df else {
             return Ok(false);
+        };
+
+        for (column, sort) in &table.sorting {
+            df.sort_in_place(
+                [column],
+                SortMultipleOptions::default().with_order_descending(*sort),
+            )
+            .expect("Sorting failed");
         }
 
-        if let Some(df) = &mut table.df {
-            for (r, c, text) in commits {
-                table.edits.remove(&(r, c));
-                apply_edit(df, r, c, &text)?;
-            }
+        let height = df.height();
+        let columns = df.get_columns();
+        let edit_mode = table.edit_mode;
+        let buffers = &mut table.edits;
+
+        egui::ScrollArea::horizontal()
+            .content_margin(Margin::same(10))
+            .id_salt(id_salt)
+            .show(self, |ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
+
+                egui_extras::TableBuilder::new(ui)
+                    .id_salt(id_salt)
+                    .striped(true)
+                    .resizable(true)
+                    .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
+                    .columns(egui_extras::Column::auto(), columns.len())
+                    .header(20.0, |mut header| {
+                        for col in columns {
+                            header.col(|ui| {
+                                ui.column_options(&mut table.sorting, col);
+                            });
+                        }
+                    })
+                    .body(|body| {
+                        body.rows(22.0, height, |mut row| {
+                            let row_idx = row.index();
+
+                            for (col_idx, column) in columns.iter().enumerate() {
+                                row.col(|ui| {
+                                    let value = column.get(row_idx).unwrap_or(AnyValue::Null);
+
+                                    if edit_mode {
+                                        let buf = buffers
+                                            .entry((row_idx, col_idx))
+                                            .or_insert_with(|| value.str_value().to_string());
+
+                                        if ui.text_edit_singleline(buf).lost_focus() {
+                                            commits.push((row_idx, col_idx, buf.clone()));
+                                        }
+                                    } else if let AnyValue::Float64(v) = value {
+                                        ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
+                                            ui.label(v.as_currency(format));
+                                        });
+                                    } else {
+                                        ui.label(value.str_value());
+                                    }
+                                });
+                            }
+                        });
+                    });
+            });
+
+        for (r, c, text) in commits {
+            table.edits.remove(&(r, c));
+            apply_edit(df, r, c, &text)?;
         }
 
         Ok(true)
