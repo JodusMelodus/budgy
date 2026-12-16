@@ -101,13 +101,16 @@ impl eframe::App for Budgy {
         while let Ok(file) = self.rx.try_recv() {
             match file.file_type {
                 crate::file::BudgyFileType::Budget => {
-                    self.budget = TableState::from_file(file).unwrap();
+                    self.budget =
+                        TableState::from_file(file).expect("Failed to load budget from file");
                 }
                 crate::file::BudgyFileType::Statement => {
-                    self.statement = TableState::from_file(file).unwrap();
+                    self.statement =
+                        TableState::from_file(file).expect("Failed to load statement from file");
                 }
                 crate::file::BudgyFileType::Summary => {
-                    self.summary = TableState::from_file(file).unwrap();
+                    self.summary =
+                        TableState::from_file(file).expect("Failed to load summary from file");
                 }
             }
         }

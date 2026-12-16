@@ -2,6 +2,7 @@
 use egui::KeyboardShortcut;
 use egui::{Align, CursorIcon, Layout, Margin, RichText};
 use polars::{
+    chunked_array::ops::SortMultipleOptions,
     datatypes::{AnyValue, DataType},
     frame::{DataFrame, column::Column},
 };
@@ -63,7 +64,18 @@ impl UiExt for egui::Ui {
     ) -> Result<bool, BudgyError> {
         let mut commits = Vec::new();
 
-        if let Some(df) = &table.df {
+        if let Some(df) = &mut table.df {
+            df.sort_in_place(
+                table
+                    .sorting
+                    .iter()
+                    .filter(|(_, v)| **v)
+                    .map(|(k, _)| k.clone())
+                    .collect::<Vec<String>>(),
+                SortMultipleOptions::new(),
+            )
+            .expect("Failed to sort");
+
             let height = df.height();
             let columns = df.get_columns();
             let edit_mode = table.edit_mode;
@@ -88,7 +100,7 @@ impl UiExt for egui::Ui {
                                     if let Some(sort) =
                                         table.sorting.get_mut(&col.name().to_string())
                                     {
-                                        ui.toggle_value(sort, if *sort { "up" } else { "down" });
+                                        ui.toggle_value(sort, if *sort { "🔼" } else { "🔽" });
                                     }
                                 });
                             }
