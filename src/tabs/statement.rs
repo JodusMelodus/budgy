@@ -36,29 +36,31 @@ impl Budgy {
             });
             ui.separator();
 
-            if ui.display_table("statement", &mut self.statement, &self.settings.formatting)? {
-            } else {
-                ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
+            ui.scroll_area("statement", |ui| {
+                if ui.display_table("statement", &mut self.statement, &self.settings.formatting)? {
+                    Ok::<(), BudgyError>(())
+                } else {
+                    ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
 
-                match self.settings.banking_agency {
-                    BankingAgency::Capitec => Self::capitec_steps(ui),
-                    _ => {
-                        ui.colored_label(
-                            Color32::DARK_RED,
-                            format!("{:?} is not yet supported", self.settings.banking_agency),
-                        );
+                    match self.settings.banking_agency {
+                        BankingAgency::Capitec => Self::capitec_steps(ui),
+                        _ => {
+                            ui.colored_label(
+                                Color32::DARK_RED,
+                                format!("{:?} is not yet supported", self.settings.banking_agency),
+                            );
+                        }
                     }
-                }
 
-                if self.settings.banking_agency == BankingAgency::Capitec
-                    && ui.button("Import Statement").point().clicked()
-                {
-                    ui.separator();
-                    self.open_csv_file(BudgyFileType::Statement);
+                    if self.settings.banking_agency == BankingAgency::Capitec
+                        && ui.button("Import Statement").point().clicked()
+                    {
+                        ui.separator();
+                        self.open_csv_file(BudgyFileType::Statement);
+                    }
+                    Ok(())
                 }
-            }
-
-            Ok(())
+            })
         })
     }
 

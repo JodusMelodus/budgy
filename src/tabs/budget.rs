@@ -36,12 +36,15 @@ impl Budgy {
             });
             ui.separator();
 
-            if ui.display_table("budget", &mut self.budget, &self.settings.formatting)? {
-            } else if ui.button("Generate Blank Budget").point().clicked() {
-                self.generate_blank_budget()?;
-            }
-
-            Ok(())
+            ui.scroll_area("budget", |ui| {
+                if ui.display_table("budget", &mut self.budget, &self.settings.formatting)? {
+                    Ok(())
+                } else if ui.button("Generate Blank Budget").point().clicked() {
+                    self.generate_blank_budget()
+                } else {
+                    Ok(())
+                }
+            })
         })
     }
 }
