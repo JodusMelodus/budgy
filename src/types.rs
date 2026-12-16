@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use indexmap::IndexMap;
 use polars::{error::PolarsError, frame::DataFrame};
 
 use crate::file::{BudgyFileError, ImportFile, import_csv_file};
@@ -52,21 +53,14 @@ pub struct TableState {
     pub edit_mode: bool,
     pub edits: HashMap<(usize, usize), String>,
 
-    pub sorting: HashMap<String, bool>,
+    pub sorting: IndexMap<String, bool>,
     pub filter: Vec<String>,
 }
 
 impl TableState {
     pub fn new(df: DataFrame) -> Self {
-        let sorting: HashMap<String, bool> = df
-            .get_column_names_str()
-            .iter()
-            .map(|v| (v.to_string(), false))
-            .collect();
-
         Self {
             df: Some(df),
-            sorting,
             ..Default::default()
         }
     }

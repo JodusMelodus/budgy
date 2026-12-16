@@ -65,16 +65,13 @@ impl UiExt for egui::Ui {
         let mut commits = Vec::new();
 
         if let Some(df) = &mut table.df {
-            df.sort_in_place(
-                table
-                    .sorting
-                    .iter()
-                    .filter(|(_, v)| **v)
-                    .map(|(k, _)| k.clone())
-                    .collect::<Vec<String>>(),
-                SortMultipleOptions::new(),
-            )
-            .expect("Failed to sort");
+            for (column, sort) in &table.sorting {
+                df.sort_in_place(
+                    [column],
+                    SortMultipleOptions::default().with_order_descending(*sort),
+                )
+                .expect("Sorting failed");
+            }
 
             let height = df.height();
             let columns = df.get_columns();
@@ -96,11 +93,26 @@ impl UiExt for egui::Ui {
                         .header(20.0, |mut header| {
                             for col in columns {
                                 header.col(|ui| {
-                                    ui.strong(col.name().as_str());
-                                    if let Some(sort) =
-                                        table.sorting.get_mut(&col.name().to_string())
-                                    {
-                                        ui.toggle_value(sort, if *sort { "🔼" } else { "🔽" });
+                                    let col_name = col.name().to_string();
+
+                                    ui.strong(&col_name);
+
+                                    match table.sorting.get(&col_name) {
+                                        None => {
+                                            if ui.button("➖").point().clicked() {
+                                                table.sorting.insert(col_name, false);
+                                            }
+                                        }
+                                        Some(false) => {
+                                            if ui.button("🔼").point().clicked() {
+                                                table.sorting.insert(col_name, true);
+                                            }
+                                        }
+                                        Some(true) => {
+                                            if ui.button("🔽").point().clicked() {
+                                                table.sorting.shift_remove(&col_name);
+                                            }
+                                        }
                                     }
                                 });
                             }
