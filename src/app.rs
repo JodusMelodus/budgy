@@ -1,13 +1,12 @@
-use polars::{frame::DataFrame, lazy::frame::LazyFrame};
 use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use crate::{
     app::shortcuts::CTRL_E,
-    file::{BudgyFileType, ImportFile, import_budget, import_statement, import_summary},
+    file::ImportFile,
     settings::Settings,
     tabs::Tabs,
-    types::BudgyError,
+    types::{BudgyError, TableState},
 };
 
 pub mod shortcuts {
@@ -19,12 +18,9 @@ pub mod shortcuts {
 }
 
 pub struct Budgy {
-    pub summary: Option<DataFrame>,
-    pub budget_df: Option<DataFrame>,
-    pub budget_lf: Option<LazyFrame>,
-    pub statement_df: Option<DataFrame>,
-    pub statement_lf: Option<LazyFrame>,
-    pub previous_summary_lf: Option<LazyFrame>,
+    pub statement: TableState,
+    pub budget: TableState,
+    pub summary: TableState,
     // File picking
     pub tx: Sender<ImportFile>,
     rx: Receiver<ImportFile>,
@@ -37,19 +33,27 @@ impl Budgy {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let (tx, rx) = channel();
 
-        let settings = if let Some(storage) = cc.storage {
-            eframe::get_value::<Settings>(storage, eframe::APP_KEY).unwrap_or_default()
+        let (statement, budget, summary, settings) = if let Some(storage) = cc.storage {
+            (
+                eframe::get_value::<TableState>(storage, "statement").unwrap_or_default(),
+                eframe::get_value::<TableState>(storage, "budget").unwrap_or_default(),
+                eframe::get_value::<TableState>(storage, "summary").unwrap_or_default(),
+                eframe::get_value::<Settings>(storage, "settings").unwrap_or_default(),
+            )
         } else {
-            Settings::default()
+            (
+                TableState::default(),
+                TableState::default(),
+                TableState::default(),
+                Settings::default(),
+            )
         };
 
         Self {
-            summary: None,
-            budget_df: None,
-            budget_lf: None,
-            statement_df: None,
-            statement_lf: None,
-            previous_summary_lf: None,
+            statement,
+            budget,
+            summary,
+
             tx,
             rx,
             error: None,
@@ -62,39 +66,23 @@ impl Budgy {
 impl eframe::App for Budgy {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         if self.clear_cache {
-            self.settings.budget.categories = Vec::new();
-            self.settings.budget.amounts = Vec::new();
-            self.budget_df = None;
-            self.budget_lf = None;
+            self.statement.df = None;
+            self.budget.df = None;
+            self.summary.df = None;
 
-            storage.remove_string(eframe::APP_KEY);
+            storage.remove_string("statement");
+            storage.remove_string("budget");
+            storage.remove_string("budget");
+            storage.remove_string("settings");
             storage.flush();
             self.clear_cache = false;
             log::info!("Cleared cache");
-        } else if let Some(budget_df) = &self.budget_df {
-            let category = budget_df
-                .column("Category")
-                .expect("Failed to get Category column")
-                .str()
-                .expect("Failed to convert to string")
-                .into_iter()
-                .map(|v| v.unwrap_or_default().to_owned())
-                .collect::<Vec<String>>();
-            let budget_amount = budget_df
-                .column("Budget Amount")
-                .expect("Failed to get Category column")
-                .f64()
-                .expect("Failed to convert to float")
-                .into_iter()
-                .map(|v| v.unwrap_or_default())
-                .collect::<Vec<f64>>();
-
-            self.settings.budget.categories = category;
-            self.settings.budget.amounts = budget_amount;
-
-            log::info!("Saved successfully!");
         }
-        eframe::set_value(storage, eframe::APP_KEY, &self.settings);
+
+        eframe::set_value(storage, "statement", &self.statement);
+        eframe::set_value(storage, "budget", &self.budget);
+        eframe::set_value(storage, "budget", &self.budget);
+        eframe::set_value(storage, "settings", &self.settings);
     }
 
     fn auto_save_interval(&self) -> core::time::Duration {
@@ -111,30 +99,12 @@ impl eframe::App for Budgy {
         }
 
         while let Ok(file) = self.rx.try_recv() {
-            match file.file_type {
-                BudgyFileType::Budget => {
-                    self.budget_df = None;
-                    self.budget_lf = import_budget(file.bytes)
-                        .map_err(|e| self.error = Some(e.to_string()))
-                        .ok();
-                    self.settings.budget.categories = Vec::new();
-                    self.settings.budget.amounts = Vec::new();
-                }
-                BudgyFileType::Statement => {
-                    self.statement_df = None;
-                    self.statement_lf = import_statement(file.bytes)
-                        .map_err(|e| self.error = Some(e.to_string()))
-                        .ok();
-                }
-                BudgyFileType::Summary => {
-                    self.previous_summary_lf = import_summary(file.bytes)
-                        .map_err(|e: crate::file::BudgyFileError| self.error = Some(e.to_string()))
-                        .ok();
-                }
+            if let Err(e) = TableState::load_from_file(self, file) {
+                self.error = Some(e.to_string());
             }
         }
 
-        self.menu(ui);
+        Self::menu(ui);
 
         self.navigation(ui);
 
@@ -149,7 +119,10 @@ impl eframe::App for Budgy {
             } {
                 match e {
                     BudgyError::Polars(e) => self.error = Some(format!("Polars Error: {e}")),
-                    BudgyError::MissingFrame(e) => self.error = Some(format!("Missing Frame: {e}")),
+                    BudgyError::MissingFrame(e) => {
+                        self.error = Some(format!("Missing Frame: {e}"));
+                    }
+                    BudgyError::FileError(e) => self.error = Some(format!("File Error: {e}")),
                 }
             }
         });

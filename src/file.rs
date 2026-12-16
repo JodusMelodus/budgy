@@ -12,10 +12,6 @@ use polars::{
             write::CsvWriter,
         },
     },
-    lazy::{
-        dsl::col,
-        frame::{IntoLazy as _, LazyFrame},
-    },
     series::Series,
 };
 use rfd::FileHandle;
@@ -54,7 +50,7 @@ pub fn execute<F: std::future::Future<Output = ()> + Send + 'static>(f: F) {
     std::thread::spawn(move || pollster::block_on(f));
 }
 
-fn import_csv_file(bytes: Vec<u8>) -> Result<LazyFrame, BudgyFileError> {
+pub fn import_csv_file(bytes: Vec<u8>) -> Result<DataFrame, BudgyFileError> {
     if bytes.is_empty() {
         return Err(BudgyFileError::Empty);
     }
@@ -63,28 +59,7 @@ fn import_csv_file(bytes: Vec<u8>) -> Result<LazyFrame, BudgyFileError> {
         .with_has_header(true)
         .with_parse_options(CsvParseOptions::default().with_try_parse_dates(true))
         .into_reader_with_file_handle(Cursor::new(bytes))
-        .finish()?
-        .lazy())
-}
-
-pub fn import_statement(bytes: Vec<u8>) -> Result<LazyFrame, BudgyFileError> {
-    let mut lazy_frame = import_csv_file(bytes)?;
-
-    lazy_frame = lazy_frame.filter(
-        col("Category")
-            .is_not_null()
-            .and(col("Parent Category").is_not_null()),
-    );
-
-    Ok(lazy_frame)
-}
-
-pub fn import_budget(bytes: Vec<u8>) -> Result<LazyFrame, BudgyFileError> {
-    import_csv_file(bytes)
-}
-
-pub fn import_summary(bytes: Vec<u8>) -> Result<LazyFrame, BudgyFileError> {
-    import_csv_file(bytes)
+        .finish()?)
 }
 
 pub async fn export_csv(
@@ -124,7 +99,7 @@ impl Budgy {
     }
 
     pub fn export_csv(&self) -> Result<(), BudgyError> {
-        let Some(summary) = self.summary.clone() else {
+        let Some(summary) = self.summary.df.clone() else {
             Err(BudgyError::MissingFrame("Summary".to_owned()))?
         };
 
@@ -134,7 +109,7 @@ impl Budgy {
     }
 
     pub fn generate_blank_budget(&mut self) -> Result<(), BudgyError> {
-        let df = if let Some(df) = self.budget_df.clone() {
+        let df = if let Some(df) = self.budget.df.clone() {
             df
         } else {
             let mut df = DataFrame::new(vec![
@@ -142,7 +117,7 @@ impl Budgy {
                 Series::new_empty("Budget Amount".into(), &DataType::Float64).into(),
             ])?;
 
-            let place_holder = if let Some(statement) = &self.statement_df {
+            let place_holder = if let Some(statement) = &self.statement.df {
                 let chunked_array = statement.column("Category")?.unique()?.str()?.drop_nulls();
                 let categories = chunked_array.into_no_null_iter().collect::<Vec<&str>>();
                 let len = categories.len();
@@ -159,8 +134,7 @@ impl Budgy {
             };
             df.extend(&place_holder)?;
 
-            self.budget_df = Some(df.clone());
-            self.budget_lf = Some(df.clone().lazy());
+            self.budget.df = Some(df.clone());
             df
         };
 

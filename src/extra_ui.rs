@@ -1,22 +1,31 @@
-use egui::{Align, CursorIcon, KeyboardShortcut, Layout, Margin, RichText};
-use polars::datatypes::AnyValue;
+#[cfg(not(target_arch = "wasm32"))]
+use egui::KeyboardShortcut;
+use egui::{Align, CursorIcon, Layout, Margin, RichText};
+use polars::{
+    datatypes::{AnyValue, DataType},
+    frame::{DataFrame, column::Column},
+};
 
-use crate::formatting::{CurrencyFormat as _, CurrencyFormatting};
+use crate::{
+    formatting::{CurrencyFormat as _, CurrencyFormatting},
+    types::{BudgyError, TableState},
+};
 
 pub trait UiExt {
     fn title(&mut self, text: impl Into<String>) -> egui::Response;
     fn caption(&mut self, text: impl Into<String>) -> egui::Response;
+    #[cfg(not(target_arch = "wasm32"))]
     fn button_with_shortcut(
         &mut self,
         text: impl Into<egui::WidgetText>,
         shortcut: KeyboardShortcut,
     ) -> egui::Response;
-    fn display_dataframe(
+    fn display_table(
         &mut self,
         id_salt: &str,
-        df: &polars::frame::DataFrame,
+        table: &mut TableState,
         format: &CurrencyFormatting,
-    );
+    ) -> Result<bool, BudgyError>;
     fn settings_item<R>(
         &mut self,
         title: &str,
@@ -36,6 +45,7 @@ impl UiExt for egui::Ui {
         self.separator()
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     fn button_with_shortcut(
         &mut self,
         text: impl Into<egui::WidgetText>,
@@ -45,54 +55,82 @@ impl UiExt for egui::Ui {
         self.add(button).point()
     }
 
-    fn display_dataframe(
+    fn display_table(
         &mut self,
         id_salt: &str,
-        df: &polars::frame::DataFrame,
+        table: &mut TableState,
         format: &CurrencyFormatting,
-    ) {
-        let height = df.height();
-        let columns = df.get_columns();
+    ) -> Result<bool, BudgyError> {
+        let mut commits = Vec::new();
 
-        egui::ScrollArea::horizontal()
-            .content_margin(Margin::same(10))
-            .id_salt(id_salt)
-            .show(self, |ui| {
-                ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
+        if let Some(df) = &table.df {
+            let height = df.height();
+            let columns = df.get_columns();
+            let edit_mode = table.edit_mode;
+            let buffers = &mut table.edits;
 
-                egui_extras::TableBuilder::new(ui)
-                    .id_salt(id_salt)
-                    .striped(true)
-                    .resizable(true)
-                    .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
-                    .columns(egui_extras::Column::auto(), columns.len())
-                    .header(20.0, |mut header| {
-                        for col in columns {
-                            header.col(|ui| {
-                                ui.strong(col.name().as_str());
-                            });
-                        }
-                    })
-                    .body(|body| {
-                        body.rows(22.0, height, |mut row| {
-                            let row_idx = row.index();
+            egui::ScrollArea::horizontal()
+                .content_margin(Margin::same(10))
+                .id_salt(id_salt)
+                .show(self, |ui| {
+                    ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
 
-                            for column in columns {
-                                row.col(|ui| {
-                                    let value = column.get(row_idx).unwrap_or(AnyValue::Null);
-
-                                    if let AnyValue::Float64(v) = value {
-                                        ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
-                                            ui.label(v.as_currency(format));
-                                        });
-                                    } else {
-                                        ui.label(value.str_value());
-                                    }
+                    egui_extras::TableBuilder::new(ui)
+                        .id_salt(id_salt)
+                        .striped(true)
+                        .resizable(true)
+                        .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
+                        .columns(egui_extras::Column::auto(), columns.len())
+                        .header(20.0, |mut header| {
+                            for col in columns {
+                                header.col(|ui| {
+                                    ui.strong(col.name().as_str());
                                 });
                             }
+                        })
+                        .body(|body| {
+                            body.rows(22.0, height, |mut row| {
+                                let row_idx = row.index();
+
+                                for (col_idx, column) in columns.iter().enumerate() {
+                                    row.col(|ui| {
+                                        let value = column.get(row_idx).unwrap_or(AnyValue::Null);
+
+                                        if edit_mode {
+                                            let buf = buffers
+                                                .entry((row_idx, col_idx))
+                                                .or_insert_with(|| value.str_value().to_string());
+
+                                            if ui.text_edit_singleline(buf).lost_focus() {
+                                                commits.push((row_idx, col_idx, buf.clone()));
+                                            }
+                                        } else if let AnyValue::Float64(v) = value {
+                                            ui.with_layout(
+                                                Layout::right_to_left(Align::Max),
+                                                |ui| {
+                                                    ui.label(v.as_currency(format));
+                                                },
+                                            );
+                                        } else {
+                                            ui.label(value.str_value());
+                                        }
+                                    });
+                                }
+                            });
                         });
-                    });
-            });
+                });
+        } else {
+            return Ok(false);
+        }
+
+        if let Some(df) = &mut table.df {
+            for (r, c, text) in commits {
+                table.edits.remove(&(r, c));
+                apply_edit(df, r, c, &text)?;
+            }
+        }
+
+        Ok(true)
     }
 
     fn settings_item<R>(
@@ -147,4 +185,24 @@ impl ResponseExt for egui::Response {
     fn point(self) -> Self {
         self.on_hover_cursor(CursorIcon::PointingHand)
     }
+}
+
+fn apply_edit(df: &mut DataFrame, row: usize, col: usize, text: &str) -> Result<(), BudgyError> {
+    let column = &df.get_columns()[col];
+    let new = match column.dtype() {
+        DataType::Float64 => {
+            let mut v: Vec<Option<f64>> = column.f64()?.iter().collect();
+            v[row] = text.trim().parse().ok();
+            Column::new(column.name().clone(), v)
+        }
+        DataType::String => {
+            let mut v: Vec<Option<String>> =
+                column.str()?.iter().map(|s| s.map(str::to_owned)).collect();
+            v[row] = Some(text.to_owned());
+            Column::new(column.name().clone(), v)
+        }
+        _ => return Ok(()),
+    };
+    df.replace_column(col, new)?;
+    Ok(())
 }
