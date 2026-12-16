@@ -35,7 +35,14 @@ pub trait UiExt {
         add_contents: impl FnOnce(&mut Self) -> R,
     );
     fn tab<R>(&mut self, scale: f32, add_contents: impl FnOnce(&mut Self) -> R) -> R;
+}
+
+trait UiExtPrivate {
     fn column_options(&mut self, sorting: &mut IndexMap<String, bool>, col: &Column);
+}
+
+pub trait ResponseExt {
+    fn point(self) -> Self;
 }
 
 impl UiExt for egui::Ui {
@@ -181,7 +188,9 @@ impl UiExt for egui::Ui {
         })
         .inner
     }
+}
 
+impl UiExtPrivate for egui::Ui {
     fn column_options(&mut self, sorting: &mut IndexMap<String, bool>, col: &Column) {
         let col_name = col.name().to_string();
 
@@ -228,10 +237,6 @@ impl UiExt for egui::Ui {
             });
         });
     }
-}
-
-pub trait ResponseExt {
-    fn point(self) -> Self;
 }
 
 impl ResponseExt for egui::Response {
