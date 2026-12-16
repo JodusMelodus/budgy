@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-rs/toolchain@v1
+      - uses: actions-rs/toolchain@v1.95
         with:
           profile: minimal
           toolchain: stable
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-rs/toolchain@v1
+      - uses: actions-rs/toolchain@v1.95
         with:
           profile: minimal
           toolchain: stable
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-rs/toolchain@v1
+      - uses: actions-rs/toolchain@v1.95
         with:
           profile: minimal
           toolchain: stable
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-rs/toolchain@v1
+      - uses: actions-rs/toolchain@v1.95
         with:
           profile: minimal
           toolchain: stable
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-rs/toolchain@v1
+      - uses: actions-rs/toolchain@v1.95
         with:
           profile: minimal
           toolchain: stable
@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-rs/toolchain@v1
+      - uses: actions-rs/toolchain@v1.95
         with:
           profile: minimal
           toolchain: 1.95.0
@@ -131,7 +131,7 @@ jobs:
         run: echo "${{ matrix.TARGET }}"
 
       - uses: actions/checkout@master
-      - uses: actions-rs/toolchain@v1.0.1
+      - uses: actions-rs/toolchain@v1.95.0.1
         with:
           toolchain: stable
           target: ${{ matrix.TARGET }}
