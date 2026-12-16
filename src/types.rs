@@ -55,11 +55,25 @@ pub struct TableState {
     pub edit_mode: bool,
     pub edits: HashMap<(usize, usize), String>,
 
-    pub order_by: Option<String>,
+    pub sorting: HashMap<String, bool>,
     pub filter: Vec<String>,
 }
 
 impl TableState {
+    pub fn new(df: DataFrame) -> Self {
+        let sorting: HashMap<String, bool> = df
+            .get_column_names_str()
+            .iter()
+            .map(|v| (v.to_string(), false))
+            .collect();
+
+        Self {
+            df: Some(df),
+            sorting,
+            ..Default::default()
+        }
+    }
+
     pub fn load_from_file(app: &mut Budgy, file: ImportFile) -> Result<(), BudgyError> {
         match file.file_type {
             BudgyFileType::Budget => {

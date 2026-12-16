@@ -13,7 +13,7 @@ use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
     file::BudgyFileType,
-    types::BudgyError,
+    types::{BudgyError, TableState},
 };
 impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -99,7 +99,7 @@ impl Budgy {
                             .collect()?;
                         summary = summary.vstack(&totals)?;
 
-                        self.summary.df = Some(summary);
+                        self.summary = TableState::new(summary);
                     } else {
                         ui.label("• Please import budget");
                     }

@@ -17,7 +17,10 @@ use polars::{
 use rfd::FileHandle;
 use thiserror::Error;
 
-use crate::{app::Budgy, types::BudgyError};
+use crate::{
+    app::Budgy,
+    types::{BudgyError, TableState},
+};
 
 pub enum BudgyFileType {
     Budget,
@@ -134,7 +137,7 @@ impl Budgy {
             };
             df.extend(&place_holder)?;
 
-            self.budget.df = Some(df.clone());
+            self.budget = TableState::new(df.clone());
             df
         };
 

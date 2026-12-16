@@ -4,7 +4,7 @@ use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
     file::BudgyFileType,
-    types::BudgyError,
+    types::{BudgyError, TableState},
 };
 
 impl Budgy {
@@ -25,10 +25,10 @@ impl Budgy {
                         .point()
                         .changed()
                     {
-                        self.summary.df = None;
+                        self.summary = TableState::default();
                     }
                     if ui.button("Close").point().clicked() {
-                        self.budget.df = None;
+                        self.budget = TableState::default();
                     }
                 })
                 .response

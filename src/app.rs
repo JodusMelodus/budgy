@@ -66,9 +66,9 @@ impl Budgy {
 impl eframe::App for Budgy {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         if self.clear_cache {
-            self.statement.df = None;
-            self.budget.df = None;
-            self.summary.df = None;
+            self.statement = TableState::default();
+            self.budget = TableState::default();
+            self.summary = TableState::default();
 
             storage.remove_string("statement");
             storage.remove_string("budget");
