@@ -85,6 +85,11 @@ impl UiExt for egui::Ui {
                             for col in columns {
                                 header.col(|ui| {
                                     ui.strong(col.name().as_str());
+                                    if let Some(sort) =
+                                        table.sorting.get_mut(&col.name().to_string())
+                                    {
+                                        ui.toggle_value(sort, if *sort { "up" } else { "down" });
+                                    }
                                 });
                             }
                         })

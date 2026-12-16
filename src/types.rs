@@ -2,10 +2,7 @@ use std::collections::HashMap;
 
 use polars::{error::PolarsError, frame::DataFrame};
 
-use crate::{
-    app::Budgy,
-    file::{BudgyFileError, BudgyFileType, ImportFile, import_csv_file},
-};
+use crate::file::{BudgyFileError, ImportFile, import_csv_file};
 
 #[derive(
     serde::Serialize,
@@ -74,27 +71,7 @@ impl TableState {
         }
     }
 
-    pub fn load_from_file(app: &mut Budgy, file: ImportFile) -> Result<(), BudgyError> {
-        match file.file_type {
-            BudgyFileType::Budget => {
-                app.budget = Self {
-                    df: Some(import_csv_file(file.bytes)?),
-                    ..Default::default()
-                };
-            }
-            BudgyFileType::Statement => {
-                app.statement = Self {
-                    df: Some(import_csv_file(file.bytes)?),
-                    ..Default::default()
-                };
-            }
-            BudgyFileType::Summary => {
-                app.summary = Self {
-                    df: Some(import_csv_file(file.bytes)?),
-                    ..Default::default()
-                };
-            }
-        }
-        Ok(())
+    pub fn from_file(file: ImportFile) -> Result<Self, BudgyError> {
+        Ok(Self::new(import_csv_file(file.bytes)?))
     }
 }
