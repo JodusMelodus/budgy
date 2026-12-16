@@ -1,6 +1,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use egui::KeyboardShortcut;
-use egui::{Align, CursorIcon, Layout, Margin, RichText};
+use egui::{Align, Button, CursorIcon, Layout, Margin, RichText};
+use indexmap::IndexMap;
 use polars::{
     chunked_array::ops::SortMultipleOptions,
     datatypes::{AnyValue, DataType},
@@ -34,6 +35,7 @@ pub trait UiExt {
         add_contents: impl FnOnce(&mut Self) -> R,
     );
     fn tab<R>(&mut self, scale: f32, add_contents: impl FnOnce(&mut Self) -> R) -> R;
+    fn column_options(&mut self, sorting: &mut IndexMap<String, bool>, col: &Column);
 }
 
 impl UiExt for egui::Ui {
@@ -93,27 +95,7 @@ impl UiExt for egui::Ui {
                         .header(20.0, |mut header| {
                             for col in columns {
                                 header.col(|ui| {
-                                    let col_name = col.name().to_string();
-
-                                    ui.strong(&col_name);
-
-                                    match table.sorting.get(&col_name) {
-                                        None => {
-                                            if ui.button("➖").point().clicked() {
-                                                table.sorting.insert(col_name, false);
-                                            }
-                                        }
-                                        Some(false) => {
-                                            if ui.button("🔼").point().clicked() {
-                                                table.sorting.insert(col_name, true);
-                                            }
-                                        }
-                                        Some(true) => {
-                                            if ui.button("🔽").point().clicked() {
-                                                table.sorting.shift_remove(&col_name);
-                                            }
-                                        }
-                                    }
+                                    ui.column_options(&mut table.sorting, col);
                                 });
                             }
                         })
@@ -203,6 +185,53 @@ impl UiExt for egui::Ui {
             .inner
         })
         .inner
+    }
+
+    fn column_options(&mut self, sorting: &mut IndexMap<String, bool>, col: &Column) {
+        let col_name = col.name().to_string();
+
+        self.horizontal(|ui| {
+            ui.strong(&col_name);
+
+            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                ui.menu_button("🔽", |ui| {
+                    ui.set_width(120.0);
+                    ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
+
+                    let sort = sorting.clone();
+                    let state = sort.get(&col_name);
+                    let ascending = !state.unwrap_or(&false);
+
+                    let a_to_z_state = state.is_some() && ascending;
+                    if ui
+                        .add(Button::new("A to Z").selected(a_to_z_state))
+                        .point()
+                        .clicked()
+                    {
+                        if a_to_z_state {
+                            sorting.shift_remove(&col_name);
+                        } else {
+                            sorting.insert(col_name.clone(), false);
+                        }
+                    }
+
+                    let z_to_a_state = state.is_some() && !ascending;
+                    if ui
+                        .add(Button::new("Z to A").selected(z_to_a_state))
+                        .point()
+                        .clicked()
+                    {
+                        if z_to_a_state {
+                            sorting.shift_remove(&col_name);
+                        } else {
+                            sorting.insert(col_name.clone(), true);
+                        }
+                    }
+                })
+                .response
+                .point();
+            });
+        });
     }
 }
 
