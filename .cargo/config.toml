@@ -6,3 +6,6 @@ POLARS_FMT_MAX_COLS = "-1"
 
 [build]
 jobs = 6
+
+[future-incompat-report]
+frequency = "never"
