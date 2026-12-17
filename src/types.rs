@@ -1,11 +1,9 @@
 use std::collections::HashMap;
 
+use indexmap::IndexMap;
 use polars::{error::PolarsError, frame::DataFrame};
 
-use crate::{
-    app::Budgy,
-    file::{BudgyFileError, BudgyFileType, ImportFile, import_csv_file},
-};
+use crate::file::{BudgyFileError, ImportFile, import_csv_file};
 
 #[derive(
     serde::Serialize,
@@ -55,32 +53,19 @@ pub struct TableState {
     pub edit_mode: bool,
     pub edits: HashMap<(usize, usize), String>,
 
-    pub order_by: Option<String>,
+    pub sorting: IndexMap<String, bool>,
     pub filter: Vec<String>,
 }
 
 impl TableState {
-    pub fn load_from_file(app: &mut Budgy, file: ImportFile) -> Result<(), BudgyError> {
-        match file.file_type {
-            BudgyFileType::Budget => {
-                app.budget = Self {
-                    df: Some(import_csv_file(file.bytes)?),
-                    ..Default::default()
-                };
-            }
-            BudgyFileType::Statement => {
-                app.statement = Self {
-                    df: Some(import_csv_file(file.bytes)?),
-                    ..Default::default()
-                };
-            }
-            BudgyFileType::Summary => {
-                app.summary = Self {
-                    df: Some(import_csv_file(file.bytes)?),
-                    ..Default::default()
-                };
-            }
+    pub fn new(df: DataFrame) -> Self {
+        Self {
+            df: Some(df),
+            ..Default::default()
         }
-        Ok(())
+    }
+
+    pub fn from_file(file: ImportFile) -> Result<Self, BudgyError> {
+        Ok(Self::new(import_csv_file(file.bytes)?))
     }
 }

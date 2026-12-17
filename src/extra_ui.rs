@@ -1,7 +1,9 @@
 #[cfg(not(target_arch = "wasm32"))]
 use egui::KeyboardShortcut;
-use egui::{Align, CursorIcon, Layout, Margin, RichText};
+use egui::{Align, Button, CursorIcon, Layout, Margin, RichText};
+use indexmap::IndexMap;
 use polars::{
+    chunked_array::ops::SortMultipleOptions,
     datatypes::{AnyValue, DataType},
     frame::{DataFrame, column::Column},
 };
@@ -33,6 +35,15 @@ pub trait UiExt {
         add_contents: impl FnOnce(&mut Self) -> R,
     );
     fn tab<R>(&mut self, scale: f32, add_contents: impl FnOnce(&mut Self) -> R) -> R;
+    fn scroll_area<R>(&mut self, id_salt: &str, add_contents: impl FnOnce(&mut Self) -> R) -> R;
+}
+
+trait UiExtPrivate {
+    fn column_options(&mut self, sorting: &mut IndexMap<String, bool>, col: &Column);
+}
+
+pub trait ResponseExt {
+    fn point(self) -> Self;
 }
 
 impl UiExt for egui::Ui {
@@ -63,71 +74,69 @@ impl UiExt for egui::Ui {
     ) -> Result<bool, BudgyError> {
         let mut commits = Vec::new();
 
-        if let Some(df) = &table.df {
-            let height = df.height();
-            let columns = df.get_columns();
-            let edit_mode = table.edit_mode;
-            let buffers = &mut table.edits;
-
-            egui::ScrollArea::horizontal()
-                .content_margin(Margin::same(10))
-                .id_salt(id_salt)
-                .show(self, |ui| {
-                    ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
-
-                    egui_extras::TableBuilder::new(ui)
-                        .id_salt(id_salt)
-                        .striped(true)
-                        .resizable(true)
-                        .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
-                        .columns(egui_extras::Column::auto(), columns.len())
-                        .header(20.0, |mut header| {
-                            for col in columns {
-                                header.col(|ui| {
-                                    ui.strong(col.name().as_str());
-                                });
-                            }
-                        })
-                        .body(|body| {
-                            body.rows(22.0, height, |mut row| {
-                                let row_idx = row.index();
-
-                                for (col_idx, column) in columns.iter().enumerate() {
-                                    row.col(|ui| {
-                                        let value = column.get(row_idx).unwrap_or(AnyValue::Null);
-
-                                        if edit_mode {
-                                            let buf = buffers
-                                                .entry((row_idx, col_idx))
-                                                .or_insert_with(|| value.str_value().to_string());
-
-                                            if ui.text_edit_singleline(buf).lost_focus() {
-                                                commits.push((row_idx, col_idx, buf.clone()));
-                                            }
-                                        } else if let AnyValue::Float64(v) = value {
-                                            ui.with_layout(
-                                                Layout::right_to_left(Align::Max),
-                                                |ui| {
-                                                    ui.label(v.as_currency(format));
-                                                },
-                                            );
-                                        } else {
-                                            ui.label(value.str_value());
-                                        }
-                                    });
-                                }
-                            });
-                        });
-                });
-        } else {
+        let Some(df) = &mut table.df else {
             return Ok(false);
+        };
+
+        for (column, sort) in &table.sorting {
+            df.sort_in_place(
+                [column],
+                SortMultipleOptions::default().with_order_descending(*sort),
+            )
+            .expect("Sorting failed");
         }
 
-        if let Some(df) = &mut table.df {
-            for (r, c, text) in commits {
-                table.edits.remove(&(r, c));
-                apply_edit(df, r, c, &text)?;
-            }
+        let height = df.height();
+        let columns = df.get_columns();
+        let edit_mode = table.edit_mode;
+        let buffers = &mut table.edits;
+
+        self.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
+
+        egui_extras::TableBuilder::new(self)
+            .id_salt(id_salt)
+            .striped(true)
+            .resizable(true)
+            .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
+            .columns(egui_extras::Column::auto(), columns.len())
+            .header(20.0, |mut header| {
+                for col in columns {
+                    header.col(|ui| {
+                        ui.column_options(&mut table.sorting, col);
+                    });
+                }
+            })
+            .body(|body| {
+                body.rows(22.0, height, |mut row| {
+                    let row_idx = row.index();
+
+                    for (col_idx, column) in columns.iter().enumerate() {
+                        row.col(|ui| {
+                            let value = column.get(row_idx).unwrap_or(AnyValue::Null);
+
+                            if edit_mode {
+                                let buf = buffers
+                                    .entry((row_idx, col_idx))
+                                    .or_insert_with(|| value.str_value().to_string());
+
+                                if ui.text_edit_singleline(buf).lost_focus() {
+                                    commits.push((row_idx, col_idx, buf.clone()));
+                                }
+                            } else if let AnyValue::Float64(v) = value {
+                                ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
+                                    ui.label(v.as_currency(format));
+                                });
+                            } else {
+                                ui.label(value.str_value());
+                            }
+                        });
+                    }
+                });
+            });
+
+        for (r, c, text) in commits {
+            table.edits.remove(&(r, c));
+            apply_edit(df, r, c, &text)?;
         }
 
         Ok(true)
@@ -175,10 +184,63 @@ impl UiExt for egui::Ui {
         })
         .inner
     }
+
+    fn scroll_area<R>(&mut self, id_salt: &str, add_contents: impl FnOnce(&mut Self) -> R) -> R {
+        egui::ScrollArea::horizontal()
+            .content_margin(Margin::same(10))
+            .id_salt(id_salt)
+            .show(self, |ui| add_contents(ui))
+            .inner
+    }
 }
 
-pub trait ResponseExt {
-    fn point(self) -> Self;
+impl UiExtPrivate for egui::Ui {
+    fn column_options(&mut self, sorting: &mut IndexMap<String, bool>, col: &Column) {
+        let col_name = col.name().to_string();
+
+        self.horizontal(|ui| {
+            ui.strong(&col_name);
+
+            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                ui.menu_button("🔽", |ui| {
+                    ui.set_width(120.0);
+                    ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
+
+                    let sort = sorting.clone();
+                    let state = sort.get(&col_name);
+                    let ascending = !state.unwrap_or(&false);
+
+                    let a_to_z_state = state.is_some() && ascending;
+                    if ui
+                        .add(Button::new("A to Z").selected(a_to_z_state))
+                        .point()
+                        .clicked()
+                    {
+                        if a_to_z_state {
+                            sorting.shift_remove(&col_name);
+                        } else {
+                            sorting.insert(col_name.clone(), false);
+                        }
+                    }
+
+                    let z_to_a_state = state.is_some() && !ascending;
+                    if ui
+                        .add(Button::new("Z to A").selected(z_to_a_state))
+                        .point()
+                        .clicked()
+                    {
+                        if z_to_a_state {
+                            sorting.shift_remove(&col_name);
+                        } else {
+                            sorting.insert(col_name.clone(), true);
+                        }
+                    }
+                })
+                .response
+                .point();
+            });
+        });
+    }
 }
 
 impl ResponseExt for egui::Response {
