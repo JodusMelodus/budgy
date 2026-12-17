@@ -62,11 +62,7 @@ wasm-bindgen-futures = "0.4.50"
 web-sys = "0.3.70"              # to access the DOM (to hide the loading text)
 
 [profile.release]
-opt-level = "z"   # try "s" or 2 if the app feels slow
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true
+opt-level = 2 # fast and small wasm
 
 # Optimize all dependencies even in debug builds:
 [profile.dev.package."*"]
