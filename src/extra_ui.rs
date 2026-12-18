@@ -186,7 +186,7 @@ impl UiExt for egui::Ui {
     }
 
     fn scroll_area<R>(&mut self, id_salt: &str, add_contents: impl FnOnce(&mut Self) -> R) -> R {
-        egui::ScrollArea::horizontal()
+        egui::ScrollArea::both()
             .content_margin(Margin::same(10))
             .id_salt(id_salt)
             .show(self, |ui| add_contents(ui))
