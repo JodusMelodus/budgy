@@ -1,9 +1,4 @@
-use std::collections::HashMap;
-
-use indexmap::IndexMap;
-use polars::{error::PolarsError, frame::DataFrame};
-
-use crate::file::{BudgyFileError, ImportFile, import_csv_file};
+use polars::error::PolarsError;
 
 #[derive(
     serde::Serialize,
@@ -40,35 +35,10 @@ pub enum BankingAgency {
 pub enum BudgyError {
     #[error("Polars failed")]
     Polars(#[from] PolarsError),
-    #[error("File error")]
-    FileError(#[from] BudgyFileError),
-}
-
-#[derive(Default, serde::Serialize, serde::Deserialize)]
-pub struct TableState {
-    pub df: Option<DataFrame>,
-    pub file_name: String,
-
-    pub edit_mode: bool,
-    pub edits: HashMap<(usize, usize), String>,
-
-    pub sorting: IndexMap<String, bool>,
-    pub filter: IndexMap<String, String>,
-}
-
-impl TableState {
-    pub fn new(df: DataFrame) -> Self {
-        Self {
-            df: Some(df),
-            ..Default::default()
-        }
-    }
-
-    pub fn from_file(file: ImportFile) -> Result<Self, BudgyError> {
-        Ok(Self {
-            df: Some(import_csv_file(file.bytes)?),
-            file_name: file.name,
-            ..Default::default()
-        })
-    }
+    #[error("Empty File")]
+    EmptyFile,
+    #[error("File Error")]
+    File(#[from] std::io::Error),
+    #[error("No Dataframe")]
+    NoDataFrame(String),
 }
