@@ -22,6 +22,7 @@ impl Budgy {
                         if ui.button("Import").point().clicked() {
                             self.import_file(TableKind::Statement);
                         }
+                        ui.separator();
                         if ui
                             .checkbox(&mut self.statement.edit_mode, "Edit mode")
                             .point()
@@ -29,6 +30,7 @@ impl Budgy {
                         {
                             self.summary = Table::default();
                         }
+                        ui.separator();
                         if ui.button("Close").point().clicked() {
                             self.statement = Table::default();
                         }

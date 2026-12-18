@@ -55,7 +55,7 @@ impl Budgy {
         execute_async(async move {
             if let Some(file) = rfd::AsyncFileDialog::new()
                 .set_title(format!("Save {name}"))
-                .set_file_name(format!("{name}.csv"))
+                .set_file_name(name)
                 .add_filter("CSV Files", &["csv"])
                 .save_file()
                 .await

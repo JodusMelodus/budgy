@@ -30,7 +30,7 @@ impl Budgy {
                     }
                     if ui.button("Export").point().clicked() {
                         if self.summary.name.is_empty() {
-                            self.summary.name = "summary".to_owned();
+                            self.summary.name = "summary.csv".to_owned();
                         }
 
                         self.export_file(&self.summary);

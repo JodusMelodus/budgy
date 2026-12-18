@@ -22,6 +22,10 @@ impl Budgy {
                         if ui.button("Import").point().clicked() {
                             self.import_file(TableKind::Budget);
                         }
+                        if ui.button("Export").point().clicked() {
+                            self.export_file(&self.budget);
+                        }
+                        ui.separator();
                         if ui
                             .checkbox(&mut self.budget.edit_mode, "Edit mode")
                             .point()
@@ -29,6 +33,7 @@ impl Budgy {
                         {
                             self.summary = Table::default();
                         }
+                        ui.separator();
                         if ui.button("Close").point().clicked() {
                             self.budget = Table::default();
                         }
