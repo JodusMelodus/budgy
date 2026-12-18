@@ -54,7 +54,7 @@ pub struct TableState {
     pub edits: HashMap<(usize, usize), String>,
 
     pub sorting: IndexMap<String, bool>,
-    pub filter: Vec<String>,
+    pub filter: IndexMap<String, String>,
 }
 
 impl TableState {
