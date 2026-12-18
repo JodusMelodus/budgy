@@ -117,6 +117,12 @@ impl eframe::App for Budgy {
 
         Self::menu(ui);
 
+        egui::Panel::bottom("footer").show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.weak(format!("Budgy version {}", env!("CARGO_PKG_VERSION")));
+            });
+        });
+
         self.navigation(ui);
 
         egui::CentralPanel::default().show(ui, |ui| {
