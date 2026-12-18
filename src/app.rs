@@ -119,7 +119,7 @@ impl eframe::App for Budgy {
 
         egui::Panel::bottom("footer").show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.weak(format!("Budgy version {}", env!("CARGO_PKG_VERSION")));
+                ui.weak(format!("Version {}", env!("CARGO_PKG_VERSION")));
             });
         });
 
