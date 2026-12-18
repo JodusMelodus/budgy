@@ -3,7 +3,6 @@ use std::io::Cursor;
 use polars::{
     datatypes::DataType,
     df,
-    error::PolarsError,
     frame::DataFrame,
     io::{
         SerReader as _, SerWriter as _,
@@ -15,7 +14,6 @@ use polars::{
     series::Series,
 };
 use rfd::FileHandle;
-use thiserror::Error;
 
 use crate::{
     app::Budgy,
@@ -34,16 +32,6 @@ pub struct ImportFile {
     pub bytes: Vec<u8>,
 }
 
-#[derive(Debug, Error)]
-pub enum BudgyFileError {
-    #[error("Budget file is empty")]
-    Empty,
-    #[error("Failed to read CSV data")]
-    Polars(#[from] PolarsError),
-    #[error("Failed to write file")]
-    File(#[from] std::io::Error),
-}
-
 #[cfg(target_arch = "wasm32")]
 pub fn execute<F: std::future::Future<Output = ()> + 'static>(f: F) {
     wasm_bindgen_futures::spawn_local(f);
@@ -54,9 +42,9 @@ pub fn execute<F: std::future::Future<Output = ()> + Send + 'static>(f: F) {
     std::thread::spawn(move || pollster::block_on(f));
 }
 
-pub fn import_csv_file(bytes: Vec<u8>) -> Result<DataFrame, BudgyFileError> {
+pub fn import_csv_file(bytes: Vec<u8>) -> Result<DataFrame, BudgyError> {
     if bytes.is_empty() {
-        return Err(BudgyFileError::Empty);
+        return Err(BudgyError::EmptyFile);
     }
 
     Ok(CsvReadOptions::default()
@@ -66,7 +54,7 @@ pub fn import_csv_file(bytes: Vec<u8>) -> Result<DataFrame, BudgyFileError> {
         .finish()?)
 }
 
-async fn export_csv(file: &FileHandle, data_frame: &mut DataFrame) -> Result<(), BudgyFileError> {
+async fn export_csv(file: &FileHandle, data_frame: &mut DataFrame) -> Result<(), BudgyError> {
     let mut buffer = Vec::new();
 
     CsvWriter::new(Cursor::new(&mut buffer))

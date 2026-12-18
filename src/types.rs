@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use indexmap::IndexMap;
 use polars::{error::PolarsError, frame::DataFrame};
 
-use crate::file::{BudgyFileError, ImportFile, import_csv_file};
+use crate::file::{ImportFile, import_csv_file};
 
 #[derive(
     serde::Serialize,
@@ -40,8 +40,10 @@ pub enum BankingAgency {
 pub enum BudgyError {
     #[error("Polars failed")]
     Polars(#[from] PolarsError),
-    #[error("File error")]
-    FileError(#[from] BudgyFileError),
+    #[error("Empty File")]
+    EmptyFile,
+    #[error("File Error")]
+    File(#[from] std::io::Error),
 }
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]

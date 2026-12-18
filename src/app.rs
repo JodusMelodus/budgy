@@ -121,7 +121,8 @@ impl eframe::App for Budgy {
             } {
                 match e {
                     BudgyError::Polars(e) => self.error = Some(format!("Polars Error: {e}")),
-                    BudgyError::FileError(e) => self.error = Some(format!("File Error: {e}")),
+                    BudgyError::EmptyFile => self.error = Some("File is empty".to_owned()),
+                    BudgyError::File(e) => self.error = Some(format!("File Error: {e}")),
                 }
             }
         });
