@@ -2,20 +2,11 @@ use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use crate::{
-    app::shortcuts::CTRL_E,
     file::ImportFile,
     settings::Settings,
     tabs::Tabs,
     types::{BudgyError, TableState},
 };
-
-pub mod shortcuts {
-    use egui::{Key, KeyboardShortcut, Modifiers};
-
-    pub const CTRL_E: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::E);
-    #[cfg(not(target_arch = "wasm32"))]
-    pub const ALT_F4: KeyboardShortcut = KeyboardShortcut::new(Modifiers::ALT, Key::F4);
-}
 
 pub struct Budgy {
     pub statement: TableState,
@@ -92,12 +83,6 @@ impl eframe::App for Budgy {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         ui.ctx().set_theme(self.settings.theme);
 
-        if ui.ctx().input_mut(|i| i.consume_shortcut(&CTRL_E)) {
-            self.export_csv()
-                .map_err(|e| self.error = Some(e.to_string()))
-                .ok();
-        }
-
         while let Ok(file) = self.rx.try_recv() {
             match file.file_type {
                 crate::file::BudgyFileType::Budget => {
@@ -136,9 +121,6 @@ impl eframe::App for Budgy {
             } {
                 match e {
                     BudgyError::Polars(e) => self.error = Some(format!("Polars Error: {e}")),
-                    BudgyError::MissingFrame(e) => {
-                        self.error = Some(format!("Missing Frame: {e}"));
-                    }
                     BudgyError::FileError(e) => self.error = Some(format!("File Error: {e}")),
                 }
             }

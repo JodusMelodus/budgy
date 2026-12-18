@@ -29,6 +29,7 @@ pub enum BudgyFileType {
 }
 
 pub struct ImportFile {
+    pub name: String,
     pub file_type: BudgyFileType,
     pub bytes: Vec<u8>,
 }
@@ -65,10 +66,7 @@ pub fn import_csv_file(bytes: Vec<u8>) -> Result<DataFrame, BudgyFileError> {
         .finish()?)
 }
 
-pub async fn export_csv(
-    file: &FileHandle,
-    data_frame: &mut DataFrame,
-) -> Result<(), BudgyFileError> {
+async fn export_csv(file: &FileHandle, data_frame: &mut DataFrame) -> Result<(), BudgyFileError> {
     let mut buffer = Vec::new();
 
     CsvWriter::new(Cursor::new(&mut buffer))
@@ -95,20 +93,15 @@ impl Budgy {
             };
 
             let bytes = file.read().await;
-            if let Err(e) = tx.send(ImportFile { file_type, bytes }) {
+            let name = file.file_name();
+            if let Err(e) = tx.send(ImportFile {
+                name,
+                file_type,
+                bytes,
+            }) {
                 log::error!("Failed to send loaded file data: {e}");
             }
         });
-    }
-
-    pub fn export_csv(&self) -> Result<(), BudgyError> {
-        let Some(summary) = self.summary.df.clone() else {
-            Err(BudgyError::MissingFrame("Summary".to_owned()))?
-        };
-
-        save_file("Summary", summary);
-
-        Ok(())
     }
 
     pub fn generate_blank_budget(&mut self) -> Result<(), BudgyError> {
@@ -147,7 +140,7 @@ impl Budgy {
     }
 }
 
-fn save_file(file_name: &'static str, mut df: DataFrame) {
+pub fn save_file(file_name: &'static str, mut df: DataFrame) {
     execute(async move {
         if let Some(file) = rfd::AsyncFileDialog::new()
             .set_title(format!("Save {file_name}"))

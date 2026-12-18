@@ -12,7 +12,7 @@ use polars::{
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
-    file::BudgyFileType,
+    file::{BudgyFileType, save_file},
     types::{BudgyError, TableState},
 };
 impl Budgy {
@@ -28,8 +28,10 @@ impl Budgy {
                     if ui.button("Import").point().clicked() {
                         self.open_csv_file(BudgyFileType::Summary);
                     }
-                    if ui.button("Export").point().clicked() {
-                        self.export_csv().expect("Failed to export file");
+                    if ui.button("Export").point().clicked()
+                        && let Some(df) = self.summary.df.clone()
+                    {
+                        save_file("summary", df);
                     }
                 })
                 .response
