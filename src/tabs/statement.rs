@@ -11,28 +11,31 @@ impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
             ui.caption("Statement");
-            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                ui.menu_button("Options", |ui| {
-                    ui.spacing_mut().item_spacing = vec2(0.0, 10.0);
-                    ui.spacing_mut().button_padding = vec2(8.0, 4.0);
-                    ui.set_width(120.0);
+            ui.horizontal(|ui| {
+                ui.weak(&self.statement.file_name);
+                ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                    ui.menu_button("Options", |ui| {
+                        ui.spacing_mut().item_spacing = vec2(0.0, 10.0);
+                        ui.spacing_mut().button_padding = vec2(8.0, 4.0);
+                        ui.set_width(120.0);
 
-                    if ui.button("Import").point().clicked() {
-                        self.open_csv_file(BudgyFileType::Statement);
-                    }
-                    if ui
-                        .checkbox(&mut self.statement.edit_mode, "Edit mode")
-                        .point()
-                        .changed()
-                    {
-                        self.summary = TableState::default();
-                    }
-                    if ui.button("Close").point().clicked() {
-                        self.statement = TableState::default();
-                    }
-                })
-                .response
-                .point();
+                        if ui.button("Import").point().clicked() {
+                            self.open_csv_file(BudgyFileType::Statement);
+                        }
+                        if ui
+                            .checkbox(&mut self.statement.edit_mode, "Edit mode")
+                            .point()
+                            .changed()
+                        {
+                            self.summary = TableState::default();
+                        }
+                        if ui.button("Close").point().clicked() {
+                            self.statement = TableState::default();
+                        }
+                    })
+                    .response
+                    .point();
+                });
             });
             ui.separator();
 

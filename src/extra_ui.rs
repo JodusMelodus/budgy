@@ -1,5 +1,3 @@
-#[cfg(not(target_arch = "wasm32"))]
-use egui::KeyboardShortcut;
 use egui::{
     Align, Button, CursorIcon, Layout, Margin, PopupCloseBehavior, RichText, TextEdit,
     menu::{MenuButton, MenuConfig},
@@ -23,12 +21,6 @@ use crate::{
 pub trait UiExt {
     fn title(&mut self, text: impl Into<String>) -> egui::Response;
     fn caption(&mut self, text: impl Into<String>) -> egui::Response;
-    #[cfg(not(target_arch = "wasm32"))]
-    fn button_with_shortcut(
-        &mut self,
-        text: impl Into<egui::WidgetText>,
-        shortcut: KeyboardShortcut,
-    ) -> egui::Response;
     fn display_table(
         &mut self,
         id_salt: &str,
@@ -66,16 +58,6 @@ impl UiExt for egui::Ui {
     fn caption(&mut self, text: impl Into<String>) -> egui::Response {
         self.vertical_centered(|ui| ui.heading(RichText::new(text).strong()));
         self.separator()
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    fn button_with_shortcut(
-        &mut self,
-        text: impl Into<egui::WidgetText>,
-        shortcut: KeyboardShortcut,
-    ) -> egui::Response {
-        let button = egui::Button::new(text).shortcut_text(self.ctx().format_shortcut(&shortcut));
-        self.add(button).point()
     }
 
     fn display_table(
