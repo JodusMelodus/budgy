@@ -26,7 +26,16 @@ targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
 
 [dependencies]
 egui = "0.36.0"
-eframe = { version = "0.36.0", features = ["persistence"] }
+eframe = { version = "0.36.0", default-features = false, features = [
+    "glow", 
+    "persistence", 
+    "default_fonts", 
+    "accesskit", 
+    "links", 
+    "web_screen_reader", 
+    "wayland", 
+    "x11"
+] }
 egui_extras = { version = "0.36.0", features = ["serde"] }
 log = "0.4.27"
 serde = { version = "1.0.219", features = ["derive"] }
@@ -57,7 +66,10 @@ wasm-bindgen-futures = "0.4.50"
 web-sys = "0.3.70"              # to access the DOM (to hide the loading text)
 
 [profile.release]
-opt-level = 2 # fast and small wasm
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
 
 # Optimize all dependencies even in debug builds:
 [profile.dev.package."*"]

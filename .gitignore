@@ -13,4 +13,3 @@ target_wasm
 .lycheecache
 
 *.csv
-.devCodeTracker
