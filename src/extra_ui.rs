@@ -15,7 +15,8 @@ use polars::{
 
 use crate::{
     formatting::{CurrencyFormat as _, CurrencyFormatting},
-    types::{BudgyError, TableState},
+    table::TableState,
+    types::BudgyError,
 };
 
 pub trait UiExt {

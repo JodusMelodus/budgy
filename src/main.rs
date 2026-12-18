@@ -8,6 +8,7 @@ mod formatting;
 mod menu;
 mod navigation;
 mod settings;
+mod table;
 mod tabs;
 mod types;
 

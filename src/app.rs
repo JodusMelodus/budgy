@@ -2,10 +2,7 @@ use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use crate::{
-    file::ImportFile,
-    settings::Settings,
-    tabs::Tabs,
-    types::{BudgyError, TableState},
+    file::ImportFile, settings::Settings, table::TableState, tabs::Tabs, types::BudgyError,
 };
 
 pub struct Budgy {
@@ -123,6 +120,9 @@ impl eframe::App for Budgy {
                     BudgyError::Polars(e) => self.error = Some(format!("Polars Error: {e}")),
                     BudgyError::EmptyFile => self.error = Some("File is empty".to_owned()),
                     BudgyError::File(e) => self.error = Some(format!("File Error: {e}")),
+                    BudgyError::NoDataFrame(name) => {
+                        self.error = Some(format!("Missing Dataframe: {name}"));
+                    }
                 }
             }
         });

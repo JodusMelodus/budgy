@@ -4,7 +4,8 @@ use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
     file::BudgyFileType,
-    types::{BudgyError, TableState},
+    table::TableState,
+    types::BudgyError,
 };
 
 impl Budgy {

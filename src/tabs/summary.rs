@@ -12,8 +12,9 @@ use polars::{
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
-    file::{BudgyFileType, save_file},
-    types::{BudgyError, TableState},
+    file::BudgyFileType,
+    table::TableState,
+    types::BudgyError,
 };
 impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -28,10 +29,11 @@ impl Budgy {
                     if ui.button("Import").point().clicked() {
                         self.open_csv_file(BudgyFileType::Summary);
                     }
-                    if ui.button("Export").point().clicked()
-                        && let Some(df) = self.summary.df.clone()
-                    {
-                        save_file("summary", df);
+                    if ui.button("Export").point().clicked() {
+                        if self.summary.file_name.is_empty() {
+                            self.summary.file_name = "summary".to_owned();
+                        }
+                        self.summary.clone().save_file();
                     }
                 })
                 .response
