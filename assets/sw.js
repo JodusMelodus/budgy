@@ -1,4 +1,4 @@
-var cacheName = 'egui-template-pwa';
+var cacheName = 'budgy-v0.1.1';
 var filesToCache = [
   './',
   './index.html',
