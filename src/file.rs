@@ -26,6 +26,8 @@ impl Budgy {
     pub fn import_file(&self, table_kind: TableKind) {
         let tx = self.tx.clone();
 
+        log::info!("Importing file...");
+
         execute_async(async move {
             let Some(file) = rfd::AsyncFileDialog::new()
                 .add_filter("CSV Files", &["csv"])
@@ -35,33 +37,40 @@ impl Budgy {
                 return;
             };
 
+            log::info!("Imported {} successfully!", file.file_name());
+
             if let Err(e) = tx.send(FileIo::Import(Table::from_import_file(
                 file.file_name(),
                 table_kind,
                 file.read().await,
             ))) {
-                log::error!("Failed to send loaded file data: {e}");
+                log::error!("Failed to send imported file: {e}");
             }
         });
     }
 
     pub fn export_file(&self, table: &Table) {
+        let tx = self.tx.clone();
+        let name = table.name.clone();
         let Ok(bytes) = table.to_bytes() else {
             return;
         };
-        let name = table.name.clone();
 
-        let tx = self.tx.clone();
+        log::info!("Exporting file {name}...");
+
         execute_async(async move {
             if let Some(file) = rfd::AsyncFileDialog::new()
                 .set_title(format!("Save {name}"))
-                .set_file_name(name)
+                .set_file_name(&name)
                 .add_filter("CSV Files", &["csv"])
                 .save_file()
                 .await
-                && let Err(e) = tx.send(FileIo::Export(file.write(&bytes).await))
             {
-                log::error!("{e}");
+                log::info!("Exported {name} successfully!");
+
+                if let Err(e) = tx.send(FileIo::Export(file.write(&bytes).await)) {
+                    log::error!("Failed to send export confirmation: {e}");
+                }
             }
         });
     }

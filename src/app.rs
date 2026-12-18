@@ -117,14 +117,12 @@ impl eframe::App for Budgy {
                 Tabs::Budget => self.display_budget_tab(ui),
                 Tabs::Settings => self.display_settings(ui, frame),
             } {
-                match e {
-                    BudgyError::Polars(e) => self.error = Some(format!("Polars Error: {e}")),
-                    BudgyError::EmptyFile => self.error = Some("File is empty".to_owned()),
-                    BudgyError::File(e) => self.error = Some(format!("File Error: {e}")),
-                    BudgyError::NoDataFrame(name) => {
-                        self.error = Some(format!("Missing Dataframe: {name}"));
-                    }
-                }
+                self.error = Some(match e {
+                    BudgyError::Polars(e) => format!("Polars Error: {e}"),
+                    BudgyError::EmptyFile => "File is empty".to_owned(),
+                    BudgyError::File(e) => format!("File Error: {e}"),
+                    BudgyError::NoDataFrame(name) => format!("Missing Dataframe: {name}"),
+                });
             }
         });
 
