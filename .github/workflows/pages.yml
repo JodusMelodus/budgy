@@ -1,48 +1,61 @@
 name: Github Pages
 
-# By default, runs if you push to main. keeps your deployed app in sync with main branch.
 on:
   push:
     branches:
       - master
-# to only run when you do a new github release, comment out above part and uncomment the below trigger.
-# on:
-#   release:
-#     types:
-#       - published
+    paths-ignore:
+      - "**.md"
+      - ".gitignore"
 
 permissions:
-  contents: write # for committing to gh-pages branch.
+  contents: write
 
 jobs:
   build-github-pages:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4 # repo checkout
+      - uses: actions/checkout@v4
       - name: Setup toolchain for wasm
         run: |
           rustup update 1.95.0
           rustup default 1.95.0
           rustup set profile minimal
           rustup target add wasm32-unknown-unknown
-      - name: Rust Cache # cache the rust build artifacts
+
+      - name: Rust Cache
         uses: Swatinem/rust-cache@v2
+
       - name: Download and install Trunk binary
         run: wget -qO- https://github.com/thedodd/trunk/releases/latest/download/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xzf-
-      - name: Build # build
-        # Environment $public_url resolves to the github project page.
-        # If using a user/organization page, remove the `${{ github.event.repository.name }}` part.
-        # using --public-url something will allow trunk to modify all the href paths like from favicon.ico to repo_name/favicon.ico .
-        # this is necessary for github pages where the site is deployed to username.github.io/repo_name and all files must be requested
-        # relatively as eframe_template/favicon.ico. if we skip public-url option, the href paths will instead request username.github.io/favicon.ico which
-        # will obviously return error 404 not found.
+
+      - name: Bump version
+        id: bump
+        run: |
+          current=$(grep -m1 '^version = ' Cargo.toml | sed -E 's/version = "(.*)"/\1/')
+          IFS=. read -r major minor patch <<< "$current"
+          new="$major.$minor.$((patch + 1))"
+          sed -i "0,/^version = \".*\"/s//version = \"$new\"/" Cargo.toml
+          sed -i "s/^var cacheName = .*/var cacheName = 'budgy-v$new';/" sw.js
+          echo "version=$new" >> "$GITHUB_OUTPUT"
+          echo "Bumped $current -> $new"
+
+      - name: Build
         run: ./trunk build --release --public-url $public_url
         env:
           public_url: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: dist
-          # this option will not maintain any history of your previous pages deployment
-          # set to false if you want all page build to be committed to your gh-pages branch history
           single-commit: true
+
+      - name: Commit version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.toml Cargo.lock sw.js
+          git commit -m "Release v${{ steps.bump.outputs.version }} [skip ci]"
+          git tag "v${{ steps.bump.outputs.version }}"
+          git push origin HEAD:master --tags
