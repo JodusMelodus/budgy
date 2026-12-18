@@ -3,8 +3,7 @@ use egui::{Align, Button, Color32, Layout, vec2};
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
-    file::BudgyFileType,
-    table::TableState,
+    table::{Table, TableKind},
     types::{BankingAgency, BudgyError},
 };
 
@@ -13,7 +12,7 @@ impl Budgy {
         ui.tab(1.1, |ui| {
             ui.caption("Statement");
             ui.horizontal(|ui| {
-                ui.weak(&self.statement.file_name);
+                ui.weak(&self.statement.name);
                 ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
                     ui.menu_button("Options", |ui| {
                         ui.spacing_mut().item_spacing = vec2(0.0, 10.0);
@@ -21,17 +20,17 @@ impl Budgy {
                         ui.set_width(120.0);
 
                         if ui.button("Import").point().clicked() {
-                            self.open_csv_file(BudgyFileType::Statement);
+                            self.import_file(TableKind::Statement);
                         }
                         if ui
                             .checkbox(&mut self.statement.edit_mode, "Edit mode")
                             .point()
                             .changed()
                         {
-                            self.summary = TableState::default();
+                            self.summary = Table::default();
                         }
                         if ui.button("Close").point().clicked() {
-                            self.statement = TableState::default();
+                            self.statement = Table::default();
                         }
                     })
                     .response
@@ -60,7 +59,7 @@ impl Budgy {
                         && ui.button("Import Statement").point().clicked()
                     {
                         ui.separator();
-                        self.open_csv_file(BudgyFileType::Statement);
+                        self.import_file(TableKind::Statement);
                     }
                     Ok(())
                 }

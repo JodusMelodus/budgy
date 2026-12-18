@@ -1,17 +1,15 @@
 use polars::{datatypes::DataType, df, frame::DataFrame, series::Series};
 
-use crate::{app::Budgy, table::TableState, types::BudgyError};
+use crate::{
+    app::Budgy,
+    table::{Table, TableKind},
+    types::BudgyError,
+};
 
-pub enum BudgyFileType {
-    Budget,
-    Statement,
-    Summary,
-}
-
-pub struct ImportFile {
-    pub name: String,
-    pub file_type: BudgyFileType,
-    pub bytes: Vec<u8>,
+#[expect(clippy::large_enum_variant)]
+pub enum FileIo {
+    Import(Result<Table, BudgyError>),
+    Export(Result<(), std::io::Error>),
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -25,7 +23,7 @@ pub fn execute_async<F: std::future::Future<Output = ()> + Send + 'static>(f: F)
 }
 
 impl Budgy {
-    pub fn open_csv_file(&self, file_type: BudgyFileType) {
+    pub fn import_file(&self, table_kind: TableKind) {
         let tx = self.tx.clone();
 
         execute_async(async move {
@@ -34,18 +32,36 @@ impl Budgy {
                 .pick_file()
                 .await
             else {
-                log::error!("Failed to read CSV file");
                 return;
             };
 
-            let bytes = file.read().await;
-            let name = file.file_name();
-            if let Err(e) = tx.send(ImportFile {
-                name,
-                file_type,
-                bytes,
-            }) {
+            if let Err(e) = tx.send(FileIo::Import(Table::from_import_file(
+                file.file_name(),
+                table_kind,
+                file.read().await,
+            ))) {
                 log::error!("Failed to send loaded file data: {e}");
+            }
+        });
+    }
+
+    pub fn export_file(&self, table: &Table) {
+        let Ok(bytes) = table.to_bytes() else {
+            return;
+        };
+        let name = table.name.clone();
+
+        let tx = self.tx.clone();
+        execute_async(async move {
+            if let Some(file) = rfd::AsyncFileDialog::new()
+                .set_title(format!("Save {name}"))
+                .set_file_name(format!("{name}.csv"))
+                .add_filter("CSV Files", &["csv"])
+                .save_file()
+                .await
+                && let Err(e) = tx.send(FileIo::Export(file.write(&bytes).await))
+            {
+                log::error!("{e}");
             }
         });
     }
@@ -73,8 +89,8 @@ impl Budgy {
         };
         df.extend(&place_holder)?;
 
-        self.budget = TableState::new(df.clone());
-        self.budget.clone().save_file();
+        self.budget = Table::new(df.clone());
+        self.export_file(&self.budget);
 
         Ok(())
     }

@@ -1,17 +1,15 @@
 use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use crate::{
-    file::ImportFile, settings::Settings, table::TableState, tabs::Tabs, types::BudgyError,
-};
+use crate::{file::FileIo, settings::Settings, table::Table, tabs::Tabs, types::BudgyError};
 
 pub struct Budgy {
-    pub statement: TableState,
-    pub budget: TableState,
-    pub summary: TableState,
+    pub statement: Table,
+    pub budget: Table,
+    pub summary: Table,
     // File picking
-    pub tx: Sender<ImportFile>,
-    rx: Receiver<ImportFile>,
+    pub tx: Sender<FileIo>,
+    rx: Receiver<FileIo>,
     pub error: Option<String>,
     pub clear_cache: bool,
     pub settings: Settings,
@@ -23,16 +21,16 @@ impl Budgy {
 
         let (statement, budget, summary, settings) = if let Some(storage) = cc.storage {
             (
-                eframe::get_value::<TableState>(storage, "statement").unwrap_or_default(),
-                eframe::get_value::<TableState>(storage, "budget").unwrap_or_default(),
-                eframe::get_value::<TableState>(storage, "summary").unwrap_or_default(),
+                eframe::get_value::<Table>(storage, "statement").unwrap_or_default(),
+                eframe::get_value::<Table>(storage, "budget").unwrap_or_default(),
+                eframe::get_value::<Table>(storage, "summary").unwrap_or_default(),
                 eframe::get_value::<Settings>(storage, "settings").unwrap_or_default(),
             )
         } else {
             (
-                TableState::default(),
-                TableState::default(),
-                TableState::default(),
+                Table::default(),
+                Table::default(),
+                Table::default(),
                 Settings::default(),
             )
         };
@@ -54,9 +52,9 @@ impl Budgy {
 impl eframe::App for Budgy {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         if self.clear_cache {
-            self.statement = TableState::default();
-            self.budget = TableState::default();
-            self.summary = TableState::default();
+            self.statement = Table::default();
+            self.budget = Table::default();
+            self.summary = Table::default();
 
             storage.remove_string("statement");
             storage.remove_string("budget");
@@ -81,18 +79,21 @@ impl eframe::App for Budgy {
         ui.ctx().set_theme(self.settings.theme);
 
         while let Ok(file) = self.rx.try_recv() {
-            match file.file_type {
-                crate::file::BudgyFileType::Budget => {
-                    self.budget =
-                        TableState::from_file(file).expect("Failed to load budget from file");
-                }
-                crate::file::BudgyFileType::Statement => {
-                    self.statement =
-                        TableState::from_file(file).expect("Failed to load statement from file");
-                }
-                crate::file::BudgyFileType::Summary => {
-                    self.summary =
-                        TableState::from_file(file).expect("Failed to load summary from file");
+            match file {
+                FileIo::Import(table) => match table {
+                    Ok(table) => match table.kind {
+                        crate::table::TableKind::Budget => self.budget = table,
+                        crate::table::TableKind::Statement => self.statement = table,
+                        crate::table::TableKind::Summary => self.summary = table,
+                    },
+                    Err(e) => {
+                        self.error = Some(e.to_string());
+                    }
+                },
+                FileIo::Export(result) => {
+                    if let Err(e) = result {
+                        self.error = Some(e.to_string());
+                    }
                 }
             }
         }

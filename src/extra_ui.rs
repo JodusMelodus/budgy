@@ -15,7 +15,7 @@ use polars::{
 
 use crate::{
     formatting::{CurrencyFormat as _, CurrencyFormatting},
-    table::TableState,
+    table::Table,
     types::BudgyError,
 };
 
@@ -25,7 +25,7 @@ pub trait UiExt {
     fn display_table(
         &mut self,
         id_salt: &str,
-        table: &mut TableState,
+        table: &mut Table,
         format: &CurrencyFormatting,
     ) -> Result<bool, BudgyError>;
     fn settings_item<R>(
@@ -64,7 +64,7 @@ impl UiExt for egui::Ui {
     fn display_table(
         &mut self,
         id_salt: &str,
-        table: &mut TableState,
+        table: &mut Table,
         format: &CurrencyFormatting,
     ) -> Result<bool, BudgyError> {
         let mut commits = Vec::new();

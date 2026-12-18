@@ -12,8 +12,7 @@ use polars::{
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
-    file::BudgyFileType,
-    table::TableState,
+    table::{Table, TableKind},
     types::BudgyError,
 };
 impl Budgy {
@@ -27,13 +26,14 @@ impl Budgy {
                     ui.set_width(120.0);
 
                     if ui.button("Import").point().clicked() {
-                        self.open_csv_file(BudgyFileType::Summary);
+                        self.import_file(TableKind::Summary);
                     }
                     if ui.button("Export").point().clicked() {
-                        if self.summary.file_name.is_empty() {
-                            self.summary.file_name = "summary".to_owned();
+                        if self.summary.name.is_empty() {
+                            self.summary.name = "summary".to_owned();
                         }
-                        self.summary.clone().save_file();
+
+                        self.export_file(&self.summary);
                     }
                 })
                 .response
@@ -48,7 +48,7 @@ impl Budgy {
                     ui.horizontal(|ui| {
                         ui.label("• If you have a previous summary import it here:");
                         if ui.button("Load previous summary").point().clicked() {
-                            self.open_csv_file(BudgyFileType::Summary);
+                            self.import_file(TableKind::Summary);
                         }
                     });
 
@@ -110,7 +110,7 @@ impl Budgy {
                                 .collect()?;
                             summary = summary.vstack(&totals)?;
 
-                            self.summary = TableState::new(summary);
+                            self.summary = Table::new(summary);
                         } else {
                             ui.label("• Please import budget");
                         }
