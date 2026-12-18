@@ -72,7 +72,7 @@ impl eframe::App for Budgy {
 
             storage.remove_string("statement");
             storage.remove_string("budget");
-            storage.remove_string("budget");
+            storage.remove_string("summary");
             storage.remove_string("settings");
             storage.flush();
             self.clear_cache = false;
@@ -81,7 +81,7 @@ impl eframe::App for Budgy {
 
         eframe::set_value(storage, "statement", &self.statement);
         eframe::set_value(storage, "budget", &self.budget);
-        eframe::set_value(storage, "budget", &self.budget);
+        eframe::set_value(storage, "summary", &self.summary);
         eframe::set_value(storage, "settings", &self.settings);
     }
 
