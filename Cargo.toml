@@ -46,7 +46,7 @@ polars = { version = "0.45", default-features = false, features = [
     "temporal",
     "serde",
     "regex",
-    "fmt"
+    "fmt_no_tty"
 ] }
 rfd = "0.17.2"
 webbrowser = "1.2.6"
