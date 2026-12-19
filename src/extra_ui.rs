@@ -137,9 +137,11 @@ impl UiExt for egui::Ui {
                 });
             });
 
-        for (r, c, text) in commits {
-            table.edits.remove(&(r, c));
-            apply_edit(&mut df, r, c, &text)?;
+        if let Some(df) = &mut table.df {
+            for (r, c, text) in commits {
+                table.edits.remove(&(r, c));
+                apply_edit(df, r, c, &text)?;
+            }
         }
 
         Ok(true)
