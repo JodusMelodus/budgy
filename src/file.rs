@@ -82,8 +82,9 @@ impl Budgy {
         ])?;
 
         let place_holder = if let Some(statement) = &self.statement.df {
-            let chunked_array = statement.column("Category")?.unique()?.str()?.drop_nulls();
-            let categories = chunked_array.into_no_null_iter().collect::<Vec<&str>>();
+            let category_column = statement.column("Category")?.unique()?;
+            let chunked_array = category_column.str()?;
+            let categories = chunked_array.into_iter().flatten().collect::<Vec<&str>>();
             let len = categories.len();
 
             df!(
@@ -99,6 +100,7 @@ impl Budgy {
         df.extend(&place_holder)?;
 
         self.budget = Table::new(df.clone());
+        self.budget.name = "budget.csv".to_owned();
         self.export_file(&self.budget);
 
         Ok(())

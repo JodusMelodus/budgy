@@ -23,6 +23,9 @@ impl Budgy {
                             self.import_file(TableKind::Budget);
                         }
                         if ui.button("Export").point().clicked() {
+                            if self.budget.name.is_empty() {
+                                self.budget.name = "budget.csv".to_owned();
+                            }
                             self.export_file(&self.budget);
                         }
                         ui.separator();
