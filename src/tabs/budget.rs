@@ -39,6 +39,7 @@ impl Budgy {
                         ui.separator();
                         if ui.button("Close").point().clicked() {
                             self.budget = Table::default();
+                            self.summary = Table::default();
                         }
                     })
                     .response
