@@ -43,14 +43,20 @@ pub struct Table {
 impl Table {
     pub fn from(mut self) -> Result<Self, BudgyError> {
         if let Some(df) = self.df {
-            let float_columns = df
-                .get_columns()
-                .iter()
-                .filter(|c| c.dtype() == &DataType::Float64)
-                .map(|c| col(c.name().to_string()).fill_null(0.0))
+            let mut cols = match self.kind {
+                TableKind::Budget => vec!["Budget Amount"],
+                TableKind::Statement => vec!["Money In", "Money Out", "Fee"],
+                TableKind::Summary => {
+                    vec!["Money In", "Money Out", "Fee", "Budget Amount", "Balance"]
+                }
+            };
+
+            let columns = cols
+                .iter_mut()
+                .map(|c| col(*c).cast(DataType::Float64).fill_null(0.0))
                 .collect::<Vec<Expr>>();
 
-            self.df = Some(df.lazy().with_columns(float_columns).collect()?);
+            self.df = Some(df.lazy().with_columns(columns).collect()?);
         }
 
         Ok(self)
