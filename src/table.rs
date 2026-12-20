@@ -2,6 +2,7 @@ use std::{collections::HashMap, io::Cursor};
 
 use indexmap::IndexMap;
 use polars::{
+    datatypes::DataType,
     frame::DataFrame,
     io::{
         SerReader as _, SerWriter as _,
@@ -9,6 +10,10 @@ use polars::{
             read::{CsvParseOptions, CsvReadOptions},
             write::CsvWriter,
         },
+    },
+    lazy::{
+        dsl::{Expr, col},
+        frame::IntoLazy as _,
     },
 };
 
@@ -36,11 +41,19 @@ pub struct Table {
 }
 
 impl Table {
-    pub fn new(df: DataFrame) -> Self {
-        Self {
-            df: Some(df),
-            ..Default::default()
+    pub fn from(mut self) -> Result<Self, BudgyError> {
+        if let Some(df) = self.df {
+            let float_columns = df
+                .get_columns()
+                .iter()
+                .filter(|c| c.dtype() == &DataType::Float64)
+                .map(|c| col(c.name().to_string()).fill_null(0.0))
+                .collect::<Vec<Expr>>();
+
+            self.df = Some(df.lazy().with_columns(float_columns).collect()?);
         }
+
+        Ok(self)
     }
 
     pub fn from_import_file(
@@ -59,7 +72,7 @@ impl Table {
                     .finish()?,
             );
 
-            Ok(Self {
+            Self::from(Self {
                 df,
                 name,
                 kind,

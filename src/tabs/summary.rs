@@ -1,7 +1,6 @@
 use egui::{Align, Layout, vec2};
 use polars::{
     chunked_array::ops::SortMultipleOptions,
-    datatypes::DataType,
     lazy::{
         dsl::{col, concat, lit},
         frame::IntoLazy as _,
@@ -55,18 +54,13 @@ impl Budgy {
                     ui.separator();
 
                     if let Some(statement) = &self.statement.df {
-                        let statement = statement.clone().lazy().filter(
+                        let mut statement = statement.clone().lazy().filter(
                             col("Category")
                                 .is_not_null()
                                 .and(col("Parent Category").is_not_null()),
                         );
                         if let Some(budget) = &self.budget.df {
                             let budget = budget.clone().lazy();
-                            let mut statement = statement.clone().lazy().with_columns([
-                                col("Money In").cast(DataType::Float64).fill_null(0),
-                                col("Money Out").cast(DataType::Float64).fill_null(0),
-                                col("Fee").cast(DataType::Float64).fill_null(0),
-                            ]);
                             statement = statement.group_by([col("Category")]).agg([
                                 col("Money In").sum(),
                                 col("Money Out").sum(),
@@ -78,18 +72,13 @@ impl Budgy {
                                 col("Category"),
                                 col("Category"),
                             );
-                            result = result.with_columns([
-                                col("Budget Amount").cast(DataType::Float64).fill_null(0),
-                                col("Money In").cast(DataType::Float64).fill_null(0),
-                                col("Money Out").cast(DataType::Float64).fill_null(0),
-                                col("Fee").cast(DataType::Float64).fill_null(0),
-                            ]);
-                            result = result.sort(["Category"], SortMultipleOptions::default());
-                            result = result.with_column(
-                                (col("Money In") + col("Money Out") + col("Fee")
-                                    - col("Budget Amount"))
-                                .alias("Balance"),
-                            );
+                            result = result
+                                .sort(["Category"], SortMultipleOptions::default())
+                                .with_column(
+                                    (col("Money In") + col("Money Out") + col("Fee")
+                                        - col("Budget Amount"))
+                                    .alias("Balance"),
+                                );
 
                             if let Some(previous_summary) = self.summary.df.clone() {
                                 result = concat(
@@ -113,7 +102,10 @@ impl Budgy {
                                 .collect()?;
                             summary = summary.vstack(&totals)?;
 
-                            self.summary = Table::new(summary);
+                            self.summary = Table::from(Table {
+                                df: Some(summary),
+                                ..Default::default()
+                            })?;
                         } else {
                             ui.label("• Please import budget");
                         }

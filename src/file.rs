@@ -99,7 +99,10 @@ impl Budgy {
         };
         df.extend(&place_holder)?;
 
-        self.budget = Table::new(df.clone());
+        self.budget = Table::from(Table {
+            df: Some(df.clone()),
+            ..Default::default()
+        })?;
         self.budget.name = "budget.csv".to_owned();
         self.export_file(&self.budget);
 
