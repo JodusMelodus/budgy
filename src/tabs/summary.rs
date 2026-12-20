@@ -73,14 +73,17 @@ impl Budgy {
                                 col("Fee").sum(),
                             ]);
 
-                            let mut result = statement.left_join(
-                                budget.lazy(),
+                            let mut result = budget.left_join(
+                                statement.lazy(),
                                 col("Category"),
                                 col("Category"),
                             );
-                            result = result.with_column(
+                            result = result.with_columns([
                                 col("Budget Amount").cast(DataType::Float64).fill_null(0),
-                            );
+                                col("Money In").cast(DataType::Float64).fill_null(0),
+                                col("Money Out").cast(DataType::Float64).fill_null(0),
+                                col("Fee").cast(DataType::Float64).fill_null(0),
+                            ]);
                             result = result.sort(["Category"], SortMultipleOptions::default());
                             result = result.with_column(
                                 (col("Money In") + col("Money Out") + col("Fee")
