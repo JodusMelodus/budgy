@@ -127,7 +127,11 @@ impl UiExt for egui::Ui {
                                 }
                             } else if let AnyValue::Float64(v) = value {
                                 ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
-                                    ui.label(v.as_currency(format));
+                                    if v == 0.0 {
+                                        ui.weak(v.as_currency(format));
+                                    } else {
+                                        ui.label(v.as_currency(format));
+                                    }
                                 });
                             } else {
                                 ui.label(value.str_value());

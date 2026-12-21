@@ -33,6 +33,7 @@ impl Budgy {
                         ui.separator();
                         if ui.button("Close").point().clicked() {
                             self.statement = Table::default();
+                            self.summary = Table::default();
                         }
                     })
                     .response
