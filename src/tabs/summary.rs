@@ -41,18 +41,17 @@ impl Budgy {
             ui.separator();
 
             ui.scroll_area("summary", |ui| {
-                if self.summary.df.is_none() {
-                    ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
+                ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
 
-                    ui.horizontal(|ui| {
-                        ui.label("• If you have a previous summary import it here:");
-                        if ui.button("Load previous summary").point().clicked() {
-                            self.import_file(TableKind::Summary);
-                        }
-                    });
+                ui.horizontal(|ui| {
+                    ui.label("• If you have a previous summary import it here:");
+                    if ui.button("Load previous summary").point().clicked() {
+                        self.import_file(TableKind::Summary);
+                    }
+                });
 
-                    ui.separator();
-
+                ui.separator();
+                if ui.button("Generate").point().clicked() {
                     if let Some(statement) = &self.statement.df {
                         let mut statement = statement.clone().lazy().filter(
                             col("Category")
@@ -61,11 +60,14 @@ impl Budgy {
                         );
                         if let Some(budget) = &self.budget.df {
                             let budget = budget.clone().lazy();
-                            statement = statement.group_by([col("Category")]).agg([
-                                col("Money In").sum(),
-                                col("Money Out").sum(),
-                                col("Fee").sum(),
-                            ]);
+                            statement = statement
+                                .group_by([col("Category")])
+                                .agg([
+                                    col("Money In").sum(),
+                                    col("Money Out").sum(),
+                                    col("Fee").sum(),
+                                ])
+                                .filter(col("Category").neq(lit("Total")));
 
                             let mut result = budget.left_join(
                                 statement.lazy(),
@@ -80,15 +82,15 @@ impl Budgy {
                                     .alias("Balance"),
                                 );
 
-                            if let Some(previous_summary) = self.summary.df.clone() {
+                            if let Some(mut previous_summary) = self.summary.df.clone() {
+                                previous_summary = previous_summary
+                                    .lazy()
+                                    .filter(col("Category").neq(lit("Total")))
+                                    .collect()?;
                                 result = concat(
                                     [result, previous_summary.lazy()],
                                     UnionArgs::default(),
                                 )?;
-                                result = result
-                                    .group_by(["Category"])
-                                    .agg([col("Balance").sum()])
-                                    .sort(["Category"], SortMultipleOptions::default());
                             } else {
                                 log::info!("No previous summary");
                             }
@@ -98,9 +100,25 @@ impl Budgy {
                             let totals = result
                                 .select([col("*").exclude(["Category"]).sum()])
                                 .with_column(lit("Total").alias("Category"))
-                                .select([col("Category"), col("*").exclude(["Category"])])
+                                .select([
+                                    col("Category"),
+                                    col("Budget Amount"),
+                                    col("*").exclude(["Category", "Budget Amount"]),
+                                ])
                                 .collect()?;
-                            summary = summary.vstack(&totals)?;
+
+                            summary = summary
+                                .vstack(&totals)?
+                                .lazy()
+                                .group_by(["Category"])
+                                .agg([
+                                    col("Budget Amount").sum(),
+                                    col("Money In").sum(),
+                                    col("Money Out").sum(),
+                                    col("Fee").sum(),
+                                    col("Balance").sum(),
+                                ])
+                                .collect()?;
 
                             self.summary = Table::from(Table {
                                 df: Some(summary),
