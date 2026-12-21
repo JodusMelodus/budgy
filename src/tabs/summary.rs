@@ -138,10 +138,7 @@ impl Budgy {
 
                     let result = summary.collect()?.vstack(&totals)?;
 
-                    self.summary = Table::from(Table {
-                        df: Some(result),
-                        ..Default::default()
-                    })?;
+                    self.summary = Table::new(result)?;
                 }
 
                 ui.display_table("summary", &mut self.summary, &self.settings.formatting)?;

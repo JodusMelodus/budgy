@@ -11,10 +11,7 @@ use polars::{
             write::CsvWriter,
         },
     },
-    lazy::{
-        dsl::{Expr, col},
-        frame::IntoLazy as _,
-    },
+    lazy::{dsl::dtype_col, frame::IntoLazy as _},
 };
 
 use crate::types::BudgyError;
@@ -41,25 +38,15 @@ pub struct Table {
 }
 
 impl Table {
-    pub fn from(mut self) -> Result<Self, BudgyError> {
-        if let Some(df) = self.df {
-            let mut cols = match self.kind {
-                TableKind::Budget => vec!["Budget Amount"],
-                TableKind::Statement => vec!["Money In", "Money Out", "Fee"],
-                TableKind::Summary => {
-                    vec!["Money In", "Money Out", "Fee", "Budget Amount", "Balance"]
-                }
-            };
-
-            let columns = cols
-                .iter_mut()
-                .map(|c| col(*c).cast(DataType::Float64).fill_null(0.0))
-                .collect::<Vec<Expr>>();
-
-            self.df = Some(df.lazy().with_columns(columns).collect()?);
-        }
-
-        Ok(self)
+    pub fn new(df: DataFrame) -> Result<Self, BudgyError> {
+        Ok(Self {
+            df: Some(
+                df.lazy()
+                    .with_columns([dtype_col(&DataType::Float64).fill_null(0.0)])
+                    .collect()?,
+            ),
+            ..Default::default()
+        })
     }
 
     pub fn from_import_file(
@@ -70,20 +57,16 @@ impl Table {
         if bytes.is_empty() {
             Err(BudgyError::EmptyFile)
         } else {
-            let df = Some(
-                CsvReadOptions::default()
-                    .with_has_header(true)
-                    .with_parse_options(CsvParseOptions::default().with_try_parse_dates(true))
-                    .into_reader_with_file_handle(Cursor::new(bytes))
-                    .finish()?,
-            );
+            let df = CsvReadOptions::default()
+                .with_has_header(true)
+                .with_parse_options(CsvParseOptions::default().with_try_parse_dates(true))
+                .into_reader_with_file_handle(Cursor::new(bytes))
+                .finish()?;
 
-            Self::from(Self {
-                df,
-                name,
-                kind,
-                ..Default::default()
-            })
+            let mut table = Self::new(df)?;
+            table.name = name;
+            table.kind = kind;
+            Ok(table)
         }
     }
 
