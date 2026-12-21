@@ -33,12 +33,12 @@ pub enum BankingAgency {
 
 #[derive(Debug, thiserror::Error)]
 pub enum BudgyError {
-    #[error("Polars failed")]
+    #[error("Polars failed: {0}")]
     Polars(#[from] PolarsError),
     #[error("Empty File")]
     EmptyFile,
-    #[error("File Error")]
+    #[error("File Error: {0}")]
     File(#[from] std::io::Error),
-    #[error("No Dataframe")]
+    #[error("No Dataframe: {0}")]
     NoDataFrame(String),
 }

@@ -1,11 +1,11 @@
 use egui::{Align, Layout, vec2};
 use polars::{
-    chunked_array::ops::SortMultipleOptions,
+    datatypes::DataType,
     lazy::{
-        dsl::{col, concat, lit},
+        dsl::{col, dtype_col, lit},
         frame::IntoLazy as _,
     },
-    prelude::UnionArgs,
+    prelude::{JoinArgs, JoinCoalesce, JoinType, Literal as _},
 };
 
 use crate::{
@@ -52,85 +52,96 @@ impl Budgy {
 
                 ui.separator();
                 if ui.button("Generate").point().clicked() {
-                    if let Some(statement) = &self.statement.df {
-                        let mut statement = statement.clone().lazy().filter(
-                            col("Category")
-                                .is_not_null()
-                                .and(col("Parent Category").is_not_null()),
-                        );
-                        if let Some(budget) = &self.budget.df {
-                            let budget = budget.clone().lazy();
-                            statement = statement
-                                .group_by([col("Category")])
-                                .agg([
-                                    col("Money In").sum(),
-                                    col("Money Out").sum(),
-                                    col("Fee").sum(),
-                                ])
-                                .filter(col("Category").neq(lit("Total")));
-
-                            let mut result = budget.left_join(
-                                statement.lazy(),
-                                col("Category"),
-                                col("Category"),
-                            );
-                            result = result
-                                .sort(["Category"], SortMultipleOptions::default())
-                                .with_column(
-                                    (col("Money In") + col("Money Out") + col("Fee")
-                                        - col("Budget Amount"))
-                                    .alias("Balance"),
-                                );
-
-                            if let Some(mut previous_summary) = self.summary.df.clone() {
-                                previous_summary = previous_summary
-                                    .lazy()
-                                    .filter(col("Category").neq(lit("Total")))
-                                    .collect()?;
-                                result = concat(
-                                    [result, previous_summary.lazy()],
-                                    UnionArgs::default(),
-                                )?;
-                            } else {
-                                log::info!("No previous summary");
-                            }
-
-                            let mut summary = result.clone().collect()?;
-
-                            let totals = result
-                                .select([col("*").exclude(["Category"]).sum()])
-                                .with_column(lit("Total").alias("Category"))
-                                .select([
-                                    col("Category"),
-                                    col("Budget Amount"),
-                                    col("*").exclude(["Category", "Budget Amount"]),
-                                ])
-                                .collect()?;
-
-                            summary = summary
-                                .vstack(&totals)?
-                                .lazy()
-                                .group_by(["Category"])
-                                .agg([
-                                    col("Budget Amount").sum(),
-                                    col("Money In").sum(),
-                                    col("Money Out").sum(),
-                                    col("Fee").sum(),
-                                    col("Balance").sum(),
-                                ])
-                                .collect()?;
-
-                            self.summary = Table::from(Table {
-                                df: Some(summary),
-                                ..Default::default()
-                            })?;
-                        } else {
-                            ui.label("• Please import budget");
-                        }
-                    } else {
+                    let Some(statement) = self.statement.df.clone() else {
                         ui.label("• Please import statement");
-                    }
-                    return Ok(());
+                        return Ok(());
+                    };
+                    let statement = statement
+                        .lazy()
+                        .select([
+                            col("Category"),
+                            col("Money In"),
+                            col("Money Out"),
+                            col("Fee"),
+                        ])
+                        .group_by([col("Category")])
+                        .agg([
+                            col("Money In").sum(),
+                            col("Money Out").sum(),
+                            col("Fee").sum(),
+                        ]);
+
+                    let Some(budget) = self.budget.df.clone() else {
+                        ui.label("• Please import budget");
+                        return Ok(());
+                    };
+                    let budget = budget.lazy();
+
+                    let mut summary = budget.left_join(statement, col("Category"), col("Category"));
+
+                    // Actual balance calculation
+                    summary = summary.with_column(
+                        (col("Money In") + col("Money Out") + col("Fee")).alias("Net"),
+                    );
+
+                    // If there is a summary already treat it as the previous summary and add the Category
+                    // and Balance via join
+                    let previous_summary = if let Some(previous_summary) = self.summary.df.clone() {
+                        let previous_summary = previous_summary
+                            .lazy()
+                            .select([col("Category"), col("Balance").alias("Previous Balance")]);
+                        summary = summary.join(
+                            previous_summary,
+                            [col("Category")],
+                            [col("Category")],
+                            JoinArgs::new(JoinType::Full)
+                                .with_coalesce(JoinCoalesce::CoalesceColumns),
+                        );
+
+                        // Edit and replace nulls
+                        summary = summary
+                            .with_columns([dtype_col(&DataType::Float64).fill_null(0.0.lit())]);
+                        true
+                    } else {
+                        false
+                    };
+
+                    summary = summary.with_columns([
+                        (col("Net")
+                            + if previous_summary {
+                                col("Previous Balance")
+                            } else {
+                                0.0.lit()
+                            })
+                        .alias("Balance"),
+                        (col("Net")
+                            + if previous_summary {
+                                col("Previous Balance")
+                            } else {
+                                0.0.lit()
+                            }
+                            - col("Budget Amount"))
+                        .alias("Budget Balance"),
+                    ]);
+
+                    // Calculate totals for columns
+                    let totals = summary
+                        .clone()
+                        .select([col("*").exclude(["Category"]).sum()])
+                        .with_column(lit("Total").alias("Category"))
+                        .select([
+                            col("Category"),
+                            col("Budget Amount"),
+                            col("*").exclude(["Category", "Budget Amount"]),
+                        ])
+                        .collect()?;
+
+                    let result = summary.collect()?.vstack(&totals)?;
+
+                    self.summary = Table::from(Table {
+                        df: Some(result),
+                        ..Default::default()
+                    })?;
                 }
 
                 ui.display_table("summary", &mut self.summary, &self.settings.formatting)?;
