@@ -98,8 +98,6 @@ impl eframe::App for Budgy {
             }
         }
 
-        Self::menu(ui);
-
         egui::Panel::bottom("footer").show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.weak(format!("Version {}", env!("CARGO_PKG_VERSION")));
