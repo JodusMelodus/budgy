@@ -104,6 +104,8 @@ impl eframe::App for Budgy {
             });
         });
 
+        let rect = ui.ctx().content_rect();
+        self.settings.navigation_collapsed = rect.width() < rect.height();
         self.navigation(ui);
 
         egui::CentralPanel::default().show(ui, |ui| {
