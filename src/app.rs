@@ -98,14 +98,14 @@ impl eframe::App for Budgy {
             }
         }
 
-        Self::menu(ui);
-
         egui::Panel::bottom("footer").show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.weak(format!("Version {}", env!("CARGO_PKG_VERSION")));
             });
         });
 
+        let rect = ui.ctx().content_rect();
+        self.settings.navigation_collapsed = rect.width() < rect.height();
         self.navigation(ui);
 
         egui::CentralPanel::default().show(ui, |ui| {

@@ -5,7 +5,6 @@ mod app;
 mod extra_ui;
 mod file;
 mod formatting;
-mod menu;
 mod navigation;
 mod settings;
 mod table;
