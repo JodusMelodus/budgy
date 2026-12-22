@@ -28,13 +28,6 @@ impl Budgy {
                             );
                         }
                     }
-
-                    if self.settings.banking_agency == BankingAgency::Capitec
-                        && ui.button("Import Statement").point().clicked()
-                    {
-                        ui.separator();
-                        self.import_file(TableKind::Statement);
-                    }
                     Ok(())
                 }
             })

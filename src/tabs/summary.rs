@@ -19,20 +19,13 @@ impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
             ui.caption("Summary");
-
             self.summary_options(ui);
 
             ui.scroll_area("summary", |ui| {
                 ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
+                ui.label("• If you have a previous summary import it");
 
-                ui.horizontal(|ui| {
-                    ui.label("• If you have a previous summary import it here:");
-                    if ui.button("Load previous summary").point().clicked() {
-                        self.import_file(TableKind::Summary);
-                    }
-                });
-
-                if ui.button("Generate").point().clicked() {
+                if ui.button("Generate Summary").point().clicked() {
                     let Some(statement) = self.statement.df.clone() else {
                         ui.label("• Please import statement");
                         return Ok(());
