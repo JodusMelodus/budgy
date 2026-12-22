@@ -1,4 +1,4 @@
-use egui::{Align, Button, Color32, Layout, vec2};
+use egui::{Align, Button, Color32, Layout, RichText, vec2};
 
 use crate::{
     app::Budgy,
@@ -43,19 +43,33 @@ impl Budgy {
 
     fn statement_options(&mut self, ui: &mut egui::Ui) {
         ui.table_options(|ui| {
-            if ui.button("Import").point().clicked() {
+            if ui
+                .button(RichText::new("📥").size(15.0))
+                .on_hover_text("Import")
+                .point()
+                .clicked()
+            {
                 self.import_file(TableKind::Statement);
             }
             ui.separator();
             if ui
-                .checkbox(&mut self.statement.edit_mode, "Edit mode")
+                .toggle_value(
+                    &mut self.statement.edit_mode,
+                    RichText::new("✏️").size(15.0),
+                )
+                .on_hover_text("Edit")
                 .point()
                 .changed()
             {
                 self.summary = Table::default();
             }
             ui.separator();
-            if ui.button("Close").point().clicked() {
+            if ui
+                .button(RichText::new("❌").size(15.0))
+                .on_hover_text("Close")
+                .point()
+                .clicked()
+            {
                 self.statement = Table::default();
                 self.summary = Table::default();
             }

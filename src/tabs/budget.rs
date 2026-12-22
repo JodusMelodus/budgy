@@ -1,4 +1,4 @@
-use egui::{Align, Layout};
+use egui::{Align, Layout, RichText};
 
 use crate::{
     app::Budgy,
@@ -27,10 +27,20 @@ impl Budgy {
 
     fn budget_options(&mut self, ui: &mut egui::Ui) {
         ui.table_options(|ui| {
-            if ui.button("Import").point().clicked() {
+            if ui
+                .button(RichText::new("📥").size(15.0))
+                .on_hover_text("Import")
+                .point()
+                .clicked()
+            {
                 self.import_file(TableKind::Budget);
             }
-            if ui.button("Export").point().clicked() {
+            if ui
+                .button(RichText::new("📤").size(15.0))
+                .on_hover_text("Export")
+                .point()
+                .clicked()
+            {
                 if self.budget.name.is_empty() {
                     self.budget.name = "budget.csv".to_owned();
                 }
@@ -38,14 +48,20 @@ impl Budgy {
             }
             ui.separator();
             if ui
-                .checkbox(&mut self.budget.edit_mode, "Edit mode")
+                .toggle_value(&mut self.budget.edit_mode, RichText::new("✏️").size(15.0))
+                .on_hover_text("Edit")
                 .point()
                 .changed()
             {
                 self.summary = Table::default();
             }
             ui.separator();
-            if ui.button("Close").point().clicked() {
+            if ui
+                .button(RichText::new("❌").size(15.0))
+                .on_hover_text("Close")
+                .point()
+                .clicked()
+            {
                 self.budget = Table::default();
                 self.summary = Table::default();
             }

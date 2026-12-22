@@ -1,4 +1,4 @@
-use egui::vec2;
+use egui::{RichText, vec2};
 use polars::{
     datatypes::DataType,
     frame::DataFrame,
@@ -94,10 +94,20 @@ impl Budgy {
 
     fn summary_options(&mut self, ui: &mut egui::Ui) {
         ui.table_options(|ui| {
-            if ui.button("Import").point().clicked() {
+            if ui
+                .button(RichText::new("📥").size(15.0))
+                .on_hover_text("Import")
+                .point()
+                .clicked()
+            {
                 self.import_file(TableKind::Summary);
             }
-            if ui.button("Export").point().clicked() {
+            if ui
+                .button(RichText::new("📤").size(15.0))
+                .on_hover_text("Export")
+                .point()
+                .clicked()
+            {
                 if self.summary.name.is_empty() {
                     self.summary.name = "summary.csv".to_owned();
                 }
