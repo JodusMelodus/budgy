@@ -1,4 +1,4 @@
-use egui::{Align, Layout, vec2};
+use egui::{RichText, vec2};
 use polars::{
     datatypes::DataType,
     frame::DataFrame,
@@ -19,40 +19,13 @@ impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
             ui.caption("Summary");
-            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                ui.menu_button("Options", |ui| {
-                    ui.spacing_mut().item_spacing = vec2(0.0, 10.0);
-                    ui.spacing_mut().button_padding = vec2(8.0, 4.0);
-                    ui.set_width(120.0);
-
-                    if ui.button("Import").point().clicked() {
-                        self.import_file(TableKind::Summary);
-                    }
-                    if ui.button("Export").point().clicked() {
-                        if self.summary.name.is_empty() {
-                            self.summary.name = "summary.csv".to_owned();
-                        }
-
-                        self.export_file(&self.summary);
-                    }
-                })
-                .response
-                .point();
-            });
-            ui.separator();
+            self.summary_options(ui);
 
             ui.scroll_area("summary", |ui| {
                 ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
+                ui.label("• If you have a previous summary import it");
 
-                ui.horizontal(|ui| {
-                    ui.label("• If you have a previous summary import it here:");
-                    if ui.button("Load previous summary").point().clicked() {
-                        self.import_file(TableKind::Summary);
-                    }
-                });
-
-                ui.separator();
-                if ui.button("Generate").point().clicked() {
+                if ui.button("Generate Summary").point().clicked() {
                     let Some(statement) = self.statement.df.clone() else {
                         ui.label("• Please import statement");
                         return Ok(());
@@ -110,6 +83,31 @@ impl Budgy {
                 Ok(())
             })
         })
+    }
+
+    fn summary_options(&mut self, ui: &mut egui::Ui) {
+        ui.table_options(|ui| {
+            if ui
+                .button(RichText::new("📥").size(15.0))
+                .on_hover_text("Import")
+                .point()
+                .clicked()
+            {
+                self.import_file(TableKind::Summary);
+            }
+            if ui
+                .button(RichText::new("📤").size(15.0))
+                .on_hover_text("Export")
+                .point()
+                .clicked()
+            {
+                if self.summary.name.is_empty() {
+                    self.summary.name = "summary.csv".to_owned();
+                }
+
+                self.export_file(&self.summary);
+            }
+        });
     }
 
     fn add_previous_summary(&self, summary: &mut LazyFrame) -> bool {

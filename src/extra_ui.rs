@@ -36,6 +36,7 @@ pub trait UiExt {
     );
     fn tab<R>(&mut self, scale: f32, add_contents: impl FnOnce(&mut Self) -> R) -> R;
     fn scroll_area<R>(&mut self, id_salt: &str, add_contents: impl FnOnce(&mut Self) -> R) -> R;
+    fn table_options(&mut self, add_contents: impl FnOnce(&mut Self));
 }
 
 trait UiExtPrivate {
@@ -201,6 +202,16 @@ impl UiExt for egui::Ui {
             .show(self, |ui| add_contents(ui))
             .inner
     }
+
+    fn table_options(&mut self, add_contents: impl FnOnce(&mut Self)) {
+        self.horizontal(|ui| {
+            ui.spacing_mut().item_spacing = egui::vec2(10.0, 0.0);
+            ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
+
+            add_contents(ui);
+        });
+        self.separator();
+    }
 }
 
 impl UiExtPrivate for egui::Ui {
@@ -229,35 +240,56 @@ impl UiExtPrivate for egui::Ui {
                         let ascending = !state.unwrap_or(&false);
 
                         let a_to_z_state = state.is_some() && ascending;
-                        if ui
-                            .add(Button::new("A to Z").selected(a_to_z_state))
-                            .point()
-                            .clicked()
-                        {
-                            if a_to_z_state {
-                                sorting.shift_remove(&col_name);
-                            } else {
-                                sorting.insert(col_name.clone(), false);
-                            }
-                        }
+                        ui.horizontal(|ui| {
+                            ui.label("⬇️");
+                            ui.with_layout(Layout::top_down(Align::Min), |ui| {
+                                if ui
+                                    .add(
+                                        Button::new("A to Z")
+                                            .selected(a_to_z_state)
+                                            .min_size([ui.available_width(), 0.0].into()),
+                                    )
+                                    .point()
+                                    .clicked()
+                                {
+                                    if a_to_z_state {
+                                        sorting.shift_remove(&col_name);
+                                    } else {
+                                        sorting.insert(col_name.clone(), false);
+                                    }
+                                }
+                            });
+                        });
 
                         let z_to_a_state = state.is_some() && !ascending;
-                        if ui
-                            .add(Button::new("Z to A").selected(z_to_a_state))
-                            .point()
-                            .clicked()
-                        {
-                            if z_to_a_state {
-                                sorting.shift_remove(&col_name);
-                            } else {
-                                sorting.insert(col_name.clone(), true);
-                            }
-                        }
+                        ui.horizontal(|ui| {
+                            ui.label("⬆️");
+                            ui.with_layout(Layout::top_down(Align::Min), |ui| {
+                                if ui
+                                    .add(
+                                        Button::new("Z to A")
+                                            .selected(z_to_a_state)
+                                            .min_size([ui.available_width(), 0.0].into()),
+                                    )
+                                    .point()
+                                    .clicked()
+                                {
+                                    if z_to_a_state {
+                                        sorting.shift_remove(&col_name);
+                                    } else {
+                                        sorting.insert(col_name.clone(), true);
+                                    }
+                                }
+                            });
+                        });
 
                         ui.separator();
 
                         if let Some(filter) = filtering.get_mut(&col_name) {
-                            ui.add(TextEdit::singleline(filter).hint_text("Filter..."));
+                            ui.horizontal(|ui| {
+                                ui.label("🔍");
+                                ui.add(TextEdit::singleline(filter).hint_text("Filter..."));
+                            });
                         } else {
                             filtering.insert(col_name, String::new());
                         }
