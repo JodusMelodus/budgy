@@ -128,7 +128,7 @@ impl eframe::App for Budgy {
                     BudgyError::Polars(e) => e.to_string(),
                     BudgyError::EmptyFile => "File is empty".to_owned(),
                     BudgyError::File(e) => e.to_string(),
-                    BudgyError::NoDataFrame(name) => name,
+                    BudgyError::NoDataFrame(name) => format!("Missing Frame: {name}"),
                 });
             }
         });
