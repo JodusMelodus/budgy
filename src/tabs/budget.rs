@@ -10,7 +10,7 @@ impl Budgy {
     pub fn display_budget_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
             ui.caption("Budget");
-            self.budget_options(ui);
+            self.budget_options(ui)?;
 
             ui.scroll_area("budget", |ui| {
                 if ui.display_table("budget", &mut self.budget, &self.settings.formatting)? {
@@ -24,7 +24,7 @@ impl Budgy {
         })
     }
 
-    fn budget_options(&mut self, ui: &mut egui::Ui) {
+    fn budget_options(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.table_options(|ui| {
             if ui
                 .button(RichText::new("📥").size(15.0))
@@ -43,7 +43,7 @@ impl Budgy {
                 if self.budget.name.is_empty() {
                     self.budget.name = "budget.csv".to_owned();
                 }
-                self.export_file(&self.budget);
+                self.export_file(&self.budget)?;
             }
             ui.separator();
             if ui
@@ -68,6 +68,8 @@ impl Budgy {
             ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
                 ui.weak(&self.budget.name);
             });
-        });
+
+            Ok(())
+        })
     }
 }

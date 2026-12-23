@@ -19,7 +19,7 @@ impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {
             ui.caption("Summary");
-            self.summary_options(ui);
+            self.summary_options(ui)?;
 
             ui.scroll_area("summary", |ui| {
                 ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
@@ -85,7 +85,7 @@ impl Budgy {
         })
     }
 
-    fn summary_options(&mut self, ui: &mut egui::Ui) {
+    fn summary_options(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.table_options(|ui| {
             if ui
                 .button(RichText::new("📥").size(15.0))
@@ -105,9 +105,10 @@ impl Budgy {
                     self.summary.name = "summary.csv".to_owned();
                 }
 
-                self.export_file(&self.summary);
+                self.export_file(&self.summary)?;
             }
-        });
+            Ok(())
+        })
     }
 
     fn add_previous_summary(&self, summary: &mut LazyFrame) -> bool {
