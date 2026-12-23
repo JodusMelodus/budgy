@@ -39,6 +39,4 @@ pub enum BudgyError {
     EmptyFile,
     #[error("File Error: {0}")]
     File(#[from] std::io::Error),
-    #[error("No Dataframe: {0}")]
-    NoDataFrame(String),
 }

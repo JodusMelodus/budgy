@@ -1,6 +1,7 @@
 use crate::{
     app::Budgy,
-    table::{Table, TableKind},
+    file::export_file,
+    table::{Table, TableKind, TableView},
     types::BudgyError,
     ui::{ResponseExt as _, UiExt as _},
 };
@@ -26,11 +27,10 @@ impl Budgy {
                 ui.label("• If you have a previous summary import it");
 
                 if ui.button("Generate Summary").point().clicked() {
-                    let Some(statement) = self.statement.df.clone() else {
-                        ui.label("• Please import statement");
-                        return Ok(());
-                    };
-                    let statement = statement
+                    let statement = self
+                        .statement
+                        .df
+                        .clone()
                         .lazy()
                         .select([
                             col("Category"),
@@ -45,11 +45,7 @@ impl Budgy {
                             col("Fee").sum(),
                         ]);
 
-                    let Some(budget) = self.budget.df.clone() else {
-                        ui.label("• Please import budget");
-                        return Ok(());
-                    };
-                    let budget = budget.lazy();
+                    let budget = self.budget.df.clone().lazy();
                     let mut summary = budget
                         .left_join(statement, col("Category"), col("Category"))
                         .with_column(
@@ -79,7 +75,7 @@ impl Budgy {
                     self.summary = Table::new(add_total_row(summary)?)?;
                 }
 
-                ui.display_table("summary", &mut self.summary, &self.settings.formatting)?;
+                TableView::new(&mut self.summary, &self.settings.formatting, "summary").show(ui);
                 Ok(())
             })
         })
@@ -105,7 +101,7 @@ impl Budgy {
                     self.summary.name = "summary.csv".to_owned();
                 }
 
-                self.export_file(&self.summary)?;
+                export_file(&self.tx, &self.summary)?;
             }
             Ok(())
         })
@@ -114,8 +110,13 @@ impl Budgy {
     fn add_previous_summary(&self, summary: &mut LazyFrame) -> bool {
         // If there is a summary already treat it as the previous summary and add the Category
         // and Balance via join
-        if let Some(previous_summary) = self.summary.df.clone() {
-            let previous_summary = previous_summary
+        if self.summary.df.is_empty() {
+            false
+        } else {
+            let previous_summary = self
+                .summary
+                .df
+                .clone()
                 .lazy()
                 .select([col("Category"), col("Balance").alias("Previous Balance")]);
             *summary = summary.clone().join(
@@ -130,8 +131,6 @@ impl Budgy {
                 .clone()
                 .with_columns([dtype_col(&DataType::Float64).fill_null(0.0.lit())]);
             true
-        } else {
-            false
         }
     }
 }

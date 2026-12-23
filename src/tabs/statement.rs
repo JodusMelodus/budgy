@@ -1,6 +1,6 @@
 use crate::{
     app::Budgy,
-    table::{Table, TableKind},
+    table::{Table, TableKind, TableView},
     types::{BankingAgency, BudgyError},
     ui::{ResponseExt as _, UiExt as _},
 };
@@ -13,9 +13,7 @@ impl Budgy {
             self.statement_options(ui);
 
             ui.scroll_area("statement", |ui| {
-                if ui.display_table("statement", &mut self.statement, &self.settings.formatting)? {
-                    Ok::<(), BudgyError>(())
-                } else {
+                if self.statement.df.is_empty() {
                     ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
 
                     match self.settings.banking_agency {
@@ -27,8 +25,12 @@ impl Budgy {
                             );
                         }
                     }
-                    Ok(())
+                } else {
+                    TableView::new(&mut self.statement, &self.settings.formatting, "statement")
+                        .show(ui);
                 }
+
+                Ok(())
             })
         })
     }
