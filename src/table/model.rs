@@ -12,7 +12,7 @@ use polars::{
     },
     lazy::{dsl::dtype_col, frame::IntoLazy as _},
 };
-use std::{collections::HashMap, io::Cursor};
+use std::io::Cursor;
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub enum TableKind {
@@ -27,9 +27,6 @@ pub struct Table {
     pub df: DataFrame,
     pub name: String,
     pub kind: TableKind,
-
-    pub edit_mode: bool,
-    pub edits: HashMap<(usize, usize), String>,
 
     pub sorting: IndexMap<String, bool>,
     pub filter: IndexMap<String, String>,

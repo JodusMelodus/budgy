@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use egui::{Align, Layout};
 use polars::{
     chunked_array::ops::SortMultipleOptions,
@@ -18,6 +20,8 @@ pub struct TableView<'a> {
     table: &'a mut Table,
     format: &'a CurrencyFormatting,
     id_salt: &'a str,
+
+    edits: HashMap<(usize, usize), String>,
 }
 
 impl<'a> TableView<'a> {
@@ -26,10 +30,12 @@ impl<'a> TableView<'a> {
             table,
             format,
             id_salt,
+
+            edits: HashMap::new(),
         }
     }
 
-    pub fn show(self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
+    pub fn show(&mut self, ui: &mut egui::Ui, edit_mode: &bool) -> Result<(), BudgyError> {
         let mut commits = Vec::new();
 
         for (column, sort) in &self.table.sorting {
@@ -49,8 +55,6 @@ impl<'a> TableView<'a> {
 
         let height = self.table.df.height();
         let columns = self.table.df.get_columns();
-        let edit_mode = self.table.edit_mode;
-        let buffers = &mut self.table.edits;
 
         ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
 
@@ -75,8 +79,9 @@ impl<'a> TableView<'a> {
                         row.col(|ui| {
                             let value = column.get(row_idx).unwrap_or(AnyValue::Null);
 
-                            if edit_mode {
-                                let buf = buffers
+                            if *edit_mode {
+                                let buf = self
+                                    .edits
                                     .entry((row_idx, col_idx))
                                     .or_insert_with(|| value.str_value().to_string());
 
@@ -100,7 +105,7 @@ impl<'a> TableView<'a> {
             });
 
         for (r, c, text) in commits {
-            self.table.edits.remove(&(r, c));
+            self.edits.remove(&(r, c));
             self.table.apply_edit(r, c, &text)?;
         }
         Ok(())

@@ -20,7 +20,7 @@ impl Budgy {
                     }
                 } else {
                     TableView::new(&mut self.budget, &self.settings.formatting, "budget")
-                        .show(ui)?;
+                        .show(ui, &self.edit_mode)?;
                 }
                 Ok(())
             })
@@ -50,7 +50,7 @@ impl Budgy {
             }
             ui.separator();
             if ui
-                .toggle_value(&mut self.budget.edit_mode, RichText::new("✏️").size(15.0))
+                .toggle_value(&mut self.edit_mode, RichText::new("✏️").size(15.0))
                 .on_hover_text("Edit")
                 .point()
                 .changed()

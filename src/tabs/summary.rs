@@ -75,7 +75,8 @@ impl Budgy {
                     self.summary = Table::new(add_total_row(summary)?)?;
                 }
 
-                TableView::new(&mut self.summary, &self.settings.formatting, "summary").show(ui)?;
+                TableView::new(&mut self.summary, &self.settings.formatting, "summary")
+                    .show(ui, &self.edit_mode)?;
                 Ok(())
             })
         })
