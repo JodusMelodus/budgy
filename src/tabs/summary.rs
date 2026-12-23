@@ -1,3 +1,9 @@
+use crate::{
+    app::Budgy,
+    extra_ui::{ResponseExt as _, UiExt as _},
+    table::{Table, TableKind},
+    types::BudgyError,
+};
 use egui::{RichText, vec2};
 use polars::{
     datatypes::DataType,
@@ -9,12 +15,6 @@ use polars::{
     prelude::{JoinArgs, JoinCoalesce, JoinType, Literal as _},
 };
 
-use crate::{
-    app::Budgy,
-    extra_ui::{ResponseExt as _, UiExt as _},
-    table::{Table, TableKind},
-    types::BudgyError,
-};
 impl Budgy {
     pub fn display_summary_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.tab(1.1, |ui| {

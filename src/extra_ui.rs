@@ -1,3 +1,8 @@
+use crate::{
+    formatting::{CurrencyFormat as _, CurrencyFormatting},
+    table::Table,
+    types::BudgyError,
+};
 use egui::{
     Align, Button, CursorIcon, Layout, Margin, PopupCloseBehavior, RichText, TextEdit,
     menu::{MenuButton, MenuConfig},
@@ -11,12 +16,6 @@ use polars::{
         dsl::{col, lit},
         frame::IntoLazy as _,
     },
-};
-
-use crate::{
-    formatting::{CurrencyFormat as _, CurrencyFormatting},
-    table::Table,
-    types::BudgyError,
 };
 
 pub trait UiExt {

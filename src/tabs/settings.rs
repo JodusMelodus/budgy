@@ -1,16 +1,12 @@
-use egui::{ComboBox, Theme, vec2};
-use strum::IntoEnumIterator as _;
-
-#[cfg(not(target_arch = "wasm32"))]
-use crate::message_dialog::{
-    MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _,
-};
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
     formatting::{CurrencyFormatting, CurrencySymbol},
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
     types::{BankingAgency, BudgyError},
 };
+use egui::{ComboBox, Theme, vec2};
+use strum::IntoEnumIterator as _;
 
 impl Budgy {
     #[expect(clippy::unnecessary_wraps)]

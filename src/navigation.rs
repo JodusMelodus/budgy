@@ -1,6 +1,5 @@
-use strum::IntoEnumIterator as _;
-
 use crate::{app::Budgy, extra_ui::ResponseExt as _, tabs::Tabs};
+use strum::IntoEnumIterator as _;
 
 trait NavigationUi {
     fn navigation_option(

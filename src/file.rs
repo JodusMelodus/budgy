@@ -1,10 +1,9 @@
-use polars::{datatypes::DataType, df, frame::DataFrame, series::Series};
-
 use crate::{
     app::Budgy,
     table::{Table, TableKind},
     types::BudgyError,
 };
+use polars::{datatypes::DataType, df, frame::DataFrame, series::Series};
 
 #[expect(clippy::large_enum_variant)]
 pub enum FileIo {

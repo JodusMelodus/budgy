@@ -1,5 +1,4 @@
-use std::{collections::HashMap, io::Cursor};
-
+use crate::types::BudgyError;
 use indexmap::IndexMap;
 use polars::{
     datatypes::DataType,
@@ -13,8 +12,7 @@ use polars::{
     },
     lazy::{dsl::dtype_col, frame::IntoLazy as _},
 };
-
-use crate::types::BudgyError;
+use std::{collections::HashMap, io::Cursor};
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub enum TableKind {

@@ -1,11 +1,10 @@
-use egui::{Align, Layout, RichText};
-
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
     table::{Table, TableKind},
     types::BudgyError,
 };
+use egui::{Align, Layout, RichText};
 
 impl Budgy {
     pub fn display_budget_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {

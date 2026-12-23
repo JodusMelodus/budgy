@@ -1,11 +1,10 @@
-use egui::{Align, Button, Color32, Layout, RichText, vec2};
-
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
     table::{Table, TableKind},
     types::{BankingAgency, BudgyError},
 };
+use egui::{Align, Button, Color32, Layout, RichText, vec2};
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {

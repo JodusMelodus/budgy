@@ -1,5 +1,3 @@
-use std::sync::mpsc::{Receiver, Sender, channel};
-
 use crate::{
     file::FileIo,
     message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
@@ -8,6 +6,7 @@ use crate::{
     tabs::Tabs,
     types::BudgyError,
 };
+use std::sync::mpsc::{Receiver, Sender, channel};
 
 pub struct Budgy {
     pub statement: Table,
