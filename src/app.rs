@@ -1,7 +1,13 @@
-use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use crate::{file::FileIo, settings::Settings, table::Table, tabs::Tabs, types::BudgyError};
+use crate::{
+    file::FileIo,
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
+    settings::Settings,
+    table::Table,
+    tabs::Tabs,
+    types::BudgyError,
+};
 
 pub struct Budgy {
     pub statement: Table,
@@ -127,16 +133,17 @@ impl eframe::App for Budgy {
         });
 
         if let Some(error) = self.error.clone()
-            && rfd::MessageDialog::new()
-                .set_title("Error")
-                .set_description(&error)
-                .set_buttons(MessageButtons::Ok)
-                .set_level(MessageLevel::Error)
-                .show()
-                == MessageDialogResult::Ok
+            && matches!(
+                ui.message_dialog(
+                    "Error",
+                    &error,
+                    MessageDialogKind::Error,
+                    MessageDialogButtons::Ok,
+                ),
+                Some(MessageDialogResponse::Ok)
+            )
         {
             self.error = None;
-            log::error!("{error}");
         }
     }
 }
