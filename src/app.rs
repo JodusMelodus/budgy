@@ -125,10 +125,10 @@ impl eframe::App for Budgy {
                 Tabs::Settings => self.display_settings(ui, frame),
             } {
                 self.error = Some(match e {
-                    BudgyError::Polars(e) => format!("Polars Error: {e}"),
+                    BudgyError::Polars(e) => e.to_string(),
                     BudgyError::EmptyFile => "File is empty".to_owned(),
-                    BudgyError::File(e) => format!("File Error: {e}"),
-                    BudgyError::NoDataFrame(name) => format!("Missing Dataframe: {name}"),
+                    BudgyError::File(e) => e.to_string(),
+                    BudgyError::NoDataFrame(name) => name,
                 });
             }
         });

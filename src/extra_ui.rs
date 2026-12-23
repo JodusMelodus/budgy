@@ -77,8 +77,7 @@ impl UiExt for egui::Ui {
             df.sort_in_place(
                 [column],
                 SortMultipleOptions::default().with_order_descending(*sort),
-            )
-            .expect("Sorting failed");
+            )?;
         }
 
         let mut lf = df.lazy();
