@@ -1,7 +1,10 @@
 use egui::{ComboBox, Theme, vec2};
-use rfd::{MessageButtons, MessageDialogResult};
 use strum::IntoEnumIterator as _;
 
+#[cfg(not(target_arch = "wasm32"))]
+use crate::message_dialog::{
+    MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _,
+};
 use crate::{
     app::Budgy,
     extra_ui::{ResponseExt as _, UiExt as _},
@@ -37,27 +40,24 @@ impl Budgy {
                 "Clear the stored data like budget and formatting settings",
                 |ui| {
                     if ui.button("Clear").point().clicked() {
-                        #[cfg(not(target_arch = "wasm32"))]
-                        if rfd::MessageDialog::new()
-                            .set_title("Confirm")
-                            .set_description("Are you sure you want to clear Budgy's cache?")
-                            .set_buttons(MessageButtons::OkCancel)
-                            .set_parent(_frame)
-                            .show()
-                            == MessageDialogResult::Ok
-                        {
-                            self.clear_cache = true;
-                        }
+                        self.show_clear_cache_dialog = true;
+                    }
 
-                        #[cfg(target_arch = "wasm32")]
-                        if rfd::MessageDialog::new()
-                            .set_title("Confirm")
-                            .set_description("Are you sure you want to clear Budgy's cache?")
-                            .set_buttons(MessageButtons::OkCancel)
-                            .show()
-                            == MessageDialogResult::Ok
-                        {
-                            self.clear_cache = true;
+                    if self.show_clear_cache_dialog {
+                        match ui.message_dialog(
+                            "Confirm",
+                            "Are you sure you want to clear the cache?",
+                            MessageDialogKind::Info,
+                            MessageDialogButtons::YesCancel,
+                        ) {
+                            Some(MessageDialogResponse::Yes) => {
+                                self.clear_cache = true;
+                                self.show_clear_cache_dialog = false;
+                            }
+                            Some(_) => {
+                                self.show_clear_cache_dialog = false;
+                            }
+                            None => {}
                         }
                     }
                 },

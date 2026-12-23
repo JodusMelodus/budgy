@@ -13,10 +13,12 @@ pub enum MessageDialogButtons {
     OkCancel,
     YesNo,
     Cancel,
+    YesCancel,
     Custom(&'static [&'static str]),
 }
 
 #[expect(dead_code)]
+#[derive(Debug)]
 pub enum MessageDialogResponse {
     Ok,
     Cancel,
@@ -124,6 +126,15 @@ impl UiExt for egui::Ui {
                                         }
                                     }
                                     response
+                                }
+                                MessageDialogButtons::YesCancel => {
+                                    if ui.button("Cancel").point().clicked() {
+                                        Some(MessageDialogResponse::Cancel)
+                                    } else if ui.button("Yes").point().clicked() {
+                                        Some(MessageDialogResponse::Yes)
+                                    } else {
+                                        None
+                                    }
                                 }
                             }
                         })

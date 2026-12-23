@@ -16,9 +16,10 @@ pub struct Budgy {
     // File picking
     pub tx: Sender<FileIo>,
     rx: Receiver<FileIo>,
-    pub error: Option<String>,
     pub clear_cache: bool,
     pub settings: Settings,
+    pub error: Option<String>,
+    pub show_clear_cache_dialog: bool,
 }
 
 impl Budgy {
@@ -51,6 +52,7 @@ impl Budgy {
             error: None,
             clear_cache: false,
             settings,
+            show_clear_cache_dialog: false,
         }
     }
 }
