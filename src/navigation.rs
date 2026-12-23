@@ -1,4 +1,4 @@
-use crate::{app::Budgy, extra_ui::ResponseExt as _, tabs::Tabs};
+use crate::{app::Budgy, tabs::Tabs, ui::ResponseExt as _};
 use strum::IntoEnumIterator as _;
 
 trait NavigationUi {

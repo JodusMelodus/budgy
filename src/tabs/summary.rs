@@ -1,8 +1,8 @@
 use crate::{
     app::Budgy,
-    extra_ui::{ResponseExt as _, UiExt as _},
     table::{Table, TableKind},
     types::BudgyError,
+    ui::{ResponseExt as _, UiExt as _},
 };
 use egui::{RichText, vec2};
 use polars::{

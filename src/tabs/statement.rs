@@ -1,8 +1,8 @@
 use crate::{
     app::Budgy,
-    extra_ui::{ResponseExt as _, UiExt as _},
     table::{Table, TableKind},
     types::{BankingAgency, BudgyError},
+    ui::{ResponseExt as _, UiExt as _},
 };
 use egui::{Align, Button, Color32, Layout, RichText, vec2};
 

@@ -2,9 +2,10 @@ use crate::{
     formatting::{CurrencyFormat as _, CurrencyFormatting},
     table::Table,
     types::BudgyError,
+    ui::ResponseExt as _,
 };
 use egui::{
-    Align, Button, CursorIcon, Layout, Margin, PopupCloseBehavior, RichText, TextEdit,
+    Align, Button, Layout, Margin, PopupCloseBehavior, RichText, TextEdit,
     menu::{MenuButton, MenuConfig},
 };
 use indexmap::IndexMap;
@@ -45,10 +46,6 @@ trait UiExtPrivate {
         filtering: &mut IndexMap<String, String>,
         col: &Column,
     );
-}
-
-pub trait ResponseExt {
-    fn point(self) -> Self;
 }
 
 impl UiExt for egui::Ui {
@@ -299,12 +296,6 @@ impl UiExtPrivate for egui::Ui {
                     .point();
             });
         });
-    }
-}
-
-impl ResponseExt for egui::Response {
-    fn point(self) -> Self {
-        self.on_hover_cursor(CursorIcon::PointingHand)
     }
 }
 

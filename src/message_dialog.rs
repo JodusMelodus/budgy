@@ -1,4 +1,4 @@
-use crate::extra_ui::ResponseExt as _;
+use crate::ui::ResponseExt as _;
 
 #[expect(dead_code)]
 pub enum MessageDialogKind {
