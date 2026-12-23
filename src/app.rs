@@ -1,10 +1,9 @@
 use crate::{
     file::FileIo,
     message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
-    settings::Settings,
     table::Table,
     tabs::Tabs,
-    types::BudgyError,
+    types::{BudgyError, Settings},
 };
 use std::sync::mpsc::{Receiver, Sender, channel};
 
