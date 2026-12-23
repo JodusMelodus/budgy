@@ -11,6 +11,7 @@ use polars::{
 use crate::{
     formatting::{CurrencyFormat as _, CurrencyFormatting},
     table::{header::UiExt as _, model::Table},
+    types::BudgyError,
 };
 
 pub struct TableView<'a> {
@@ -28,17 +29,14 @@ impl<'a> TableView<'a> {
         }
     }
 
-    pub fn show(self, ui: &mut egui::Ui) {
+    pub fn show(self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         let mut commits = Vec::new();
 
         for (column, sort) in &self.table.sorting {
-            self.table
-                .df
-                .sort_in_place(
-                    [column],
-                    SortMultipleOptions::default().with_order_descending(*sort),
-                )
-                .unwrap();
+            self.table.df.sort_in_place(
+                [column],
+                SortMultipleOptions::default().with_order_descending(*sort),
+            )?;
         }
 
         let mut lf = self.table.df.clone().lazy();
@@ -47,7 +45,7 @@ impl<'a> TableView<'a> {
                 .with_column(col(column).cast(DataType::String))
                 .filter(col(column).str().contains_literal(lit(filter.clone())));
         }
-        self.table.df = lf.collect().unwrap();
+        self.table.df = lf.collect()?;
 
         let height = self.table.df.height();
         let columns = self.table.df.get_columns();
@@ -103,7 +101,8 @@ impl<'a> TableView<'a> {
 
         for (r, c, text) in commits {
             self.table.edits.remove(&(r, c));
-            self.table.apply_edit(r, c, &text).unwrap();
+            self.table.apply_edit(r, c, &text)?;
         }
+        Ok(())
     }
 }

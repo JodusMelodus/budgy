@@ -19,7 +19,8 @@ impl Budgy {
                         self.generate_blank_budget()?;
                     }
                 } else {
-                    TableView::new(&mut self.budget, &self.settings.formatting, "budget").show(ui);
+                    TableView::new(&mut self.budget, &self.settings.formatting, "budget")
+                        .show(ui)?;
                 }
                 Ok(())
             })

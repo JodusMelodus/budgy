@@ -27,7 +27,7 @@ impl Budgy {
                     }
                 } else {
                     TableView::new(&mut self.statement, &self.settings.formatting, "statement")
-                        .show(ui);
+                        .show(ui)?;
                 }
 
                 Ok(())
