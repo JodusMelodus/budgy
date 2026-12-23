@@ -1,3 +1,8 @@
+use crate::{
+    formatting::{CurrencyFormat as _, CurrencyFormatting},
+    table::Table,
+    types::BudgyError,
+};
 use egui::{
     Align, Button, CursorIcon, Layout, Margin, PopupCloseBehavior, RichText, TextEdit,
     menu::{MenuButton, MenuConfig},
@@ -11,12 +16,6 @@ use polars::{
         dsl::{col, lit},
         frame::IntoLazy as _,
     },
-};
-
-use crate::{
-    formatting::{CurrencyFormat as _, CurrencyFormatting},
-    table::Table,
-    types::BudgyError,
 };
 
 pub trait UiExt {
@@ -36,7 +35,7 @@ pub trait UiExt {
     );
     fn tab<R>(&mut self, scale: f32, add_contents: impl FnOnce(&mut Self) -> R) -> R;
     fn scroll_area<R>(&mut self, id_salt: &str, add_contents: impl FnOnce(&mut Self) -> R) -> R;
-    fn table_options(&mut self, add_contents: impl FnOnce(&mut Self));
+    fn table_options<R>(&mut self, add_contents: impl FnOnce(&mut Self) -> R) -> R;
 }
 
 trait UiExtPrivate {
@@ -78,8 +77,7 @@ impl UiExt for egui::Ui {
             df.sort_in_place(
                 [column],
                 SortMultipleOptions::default().with_order_descending(*sort),
-            )
-            .expect("Sorting failed");
+            )?;
         }
 
         let mut lf = df.lazy();
@@ -203,14 +201,17 @@ impl UiExt for egui::Ui {
             .inner
     }
 
-    fn table_options(&mut self, add_contents: impl FnOnce(&mut Self)) {
-        self.horizontal(|ui| {
-            ui.spacing_mut().item_spacing = egui::vec2(10.0, 0.0);
-            ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
+    fn table_options<R>(&mut self, add_contents: impl FnOnce(&mut Self) -> R) -> R {
+        let result = self
+            .horizontal(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(10.0, 0.0);
+                ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
 
-            add_contents(ui);
-        });
+                add_contents(ui)
+            })
+            .inner;
         self.separator();
+        result
     }
 }
 

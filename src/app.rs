@@ -1,7 +1,12 @@
-use rfd::{MessageButtons, MessageDialogResult, MessageLevel};
+use crate::{
+    file::FileIo,
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
+    settings::Settings,
+    table::Table,
+    tabs::Tabs,
+    types::BudgyError,
+};
 use std::sync::mpsc::{Receiver, Sender, channel};
-
-use crate::{file::FileIo, settings::Settings, table::Table, tabs::Tabs, types::BudgyError};
 
 pub struct Budgy {
     pub statement: Table,
@@ -10,9 +15,10 @@ pub struct Budgy {
     // File picking
     pub tx: Sender<FileIo>,
     rx: Receiver<FileIo>,
-    pub error: Option<String>,
     pub clear_cache: bool,
     pub settings: Settings,
+    pub error: Option<String>,
+    pub show_clear_cache_dialog: bool,
 }
 
 impl Budgy {
@@ -45,6 +51,7 @@ impl Budgy {
             error: None,
             clear_cache: false,
             settings,
+            show_clear_cache_dialog: false,
         }
     }
 }
@@ -118,25 +125,26 @@ impl eframe::App for Budgy {
                 Tabs::Settings => self.display_settings(ui, frame),
             } {
                 self.error = Some(match e {
-                    BudgyError::Polars(e) => format!("Polars Error: {e}"),
+                    BudgyError::Polars(e) => e.to_string(),
                     BudgyError::EmptyFile => "File is empty".to_owned(),
-                    BudgyError::File(e) => format!("File Error: {e}"),
-                    BudgyError::NoDataFrame(name) => format!("Missing Dataframe: {name}"),
+                    BudgyError::File(e) => e.to_string(),
+                    BudgyError::NoDataFrame(name) => format!("Missing Frame: {name}"),
                 });
             }
         });
 
         if let Some(error) = self.error.clone()
-            && rfd::MessageDialog::new()
-                .set_title("Error")
-                .set_description(&error)
-                .set_buttons(MessageButtons::Ok)
-                .set_level(MessageLevel::Error)
-                .show()
-                == MessageDialogResult::Ok
+            && matches!(
+                ui.message_dialog(
+                    "Error",
+                    &error,
+                    MessageDialogKind::Error,
+                    MessageDialogButtons::Ok,
+                ),
+                Some(MessageDialogResponse::Ok)
+            )
         {
             self.error = None;
-            log::error!("{error}");
         }
     }
 }

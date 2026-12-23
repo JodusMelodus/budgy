@@ -1,10 +1,9 @@
-use polars::{datatypes::DataType, df, frame::DataFrame, series::Series};
-
 use crate::{
     app::Budgy,
     table::{Table, TableKind},
     types::BudgyError,
 };
+use polars::{datatypes::DataType, df, frame::DataFrame, series::Series};
 
 #[expect(clippy::large_enum_variant)]
 pub enum FileIo {
@@ -49,12 +48,10 @@ impl Budgy {
         });
     }
 
-    pub fn export_file(&self, table: &Table) {
+    pub fn export_file(&self, table: &Table) -> Result<(), BudgyError> {
         let tx = self.tx.clone();
         let name = table.name.clone();
-        let Ok(bytes) = table.to_bytes() else {
-            return;
-        };
+        let bytes = table.to_bytes()?;
 
         log::info!("Exporting file {name}...");
 
@@ -73,6 +70,8 @@ impl Budgy {
                 }
             }
         });
+
+        Ok(())
     }
 
     pub fn generate_blank_budget(&mut self) -> Result<(), BudgyError> {
@@ -101,7 +100,7 @@ impl Budgy {
 
         self.budget = Table::new(df.clone())?;
         self.budget.name = "budget.csv".to_owned();
-        self.export_file(&self.budget);
+        self.export_file(&self.budget)?;
 
         Ok(())
     }

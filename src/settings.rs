@@ -1,6 +1,5 @@
-use egui::Theme;
-
 use crate::{formatting::CurrencyFormatting, tabs::Tabs, types::BankingAgency};
+use egui::Theme;
 
 #[derive(serde::Serialize, serde::Deserialize, smart_default::SmartDefault)]
 pub struct Settings {
