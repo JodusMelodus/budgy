@@ -1,7 +1,7 @@
-pub mod budget;
-pub mod settings;
-pub mod statement;
-pub mod summary;
+mod budget;
+mod settings;
+mod statement;
+mod summary;
 
 #[derive(
     serde::Serialize,
