@@ -1,53 +1,12 @@
 use crate::{
     app::Budgy,
-    table::{Table, TableKind},
+    file::{FileIo, execute_async},
+    table::Table,
     types::BudgyError,
 };
 use polars::{datatypes::DataType, df, frame::DataFrame, series::Series};
 
-#[expect(clippy::large_enum_variant)]
-pub enum FileIo {
-    Import(Result<Table, BudgyError>),
-    Export(Result<(), std::io::Error>),
-}
-
-#[cfg(target_arch = "wasm32")]
-pub fn execute_async<F: std::future::Future<Output = ()> + 'static>(f: F) {
-    wasm_bindgen_futures::spawn_local(f);
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub fn execute_async<F: std::future::Future<Output = ()> + Send + 'static>(f: F) {
-    std::thread::spawn(move || pollster::block_on(f));
-}
-
 impl Budgy {
-    pub fn import_file(&self, table_kind: TableKind) {
-        let tx = self.tx.clone();
-
-        log::info!("Importing file...");
-
-        execute_async(async move {
-            let Some(file) = rfd::AsyncFileDialog::new()
-                .add_filter("CSV Files", &["csv"])
-                .pick_file()
-                .await
-            else {
-                return;
-            };
-
-            log::info!("Imported {} successfully!", file.file_name());
-
-            if let Err(e) = tx.send(FileIo::Import(Table::from_import_file(
-                file.file_name(),
-                table_kind,
-                file.read().await,
-            ))) {
-                log::error!("Failed to send imported file: {e}");
-            }
-        });
-    }
-
     pub fn generate_blank_budget(&mut self) -> Result<(), BudgyError> {
         let mut df = DataFrame::new(vec![
             Series::new_empty("Category".into(), &DataType::String).into(),
