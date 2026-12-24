@@ -4,7 +4,7 @@ use crate::{
     types::{BankingAgency, BudgyError},
     ui::{ResponseExt as _, UiExt as _},
 };
-use egui::{Align, Button, Color32, Layout, RichText, vec2};
+use egui::{Button, Color32, RichText, vec2};
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -64,10 +64,6 @@ impl Budgy {
                 self.statement = Table::default();
                 self.summary = Table::default();
             }
-
-            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                ui.weak(&self.statement.name);
-            });
         });
     }
 
