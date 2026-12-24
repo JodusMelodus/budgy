@@ -2,9 +2,9 @@ use crate::{
     app::Budgy,
     table::{Table, TableView},
     types::{BankingAgency, BudgyError},
-    ui::{ResponseExt as _, UiExt as _},
+    ui::{ButtonExt as _, UiExt as _},
 };
-use egui::{Button, Color32, RichText, vec2};
+use egui::{Button, Color32, vec2};
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -37,30 +37,15 @@ impl Budgy {
 
     fn statement_options(&mut self, ui: &mut egui::Ui) {
         ui.table_options(|ui| {
-            if ui
-                .button(RichText::new("📥").size(15.0))
-                .on_hover_text("Import")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
             ui.separator();
-            if ui
-                .toggle_value(&mut self.edit_mode, RichText::new("✏️").size(15.0))
-                .on_hover_text("Edit")
-                .point()
-                .changed()
-            {
+            if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
                 self.summary = Table::default();
             }
             ui.separator();
-            if ui
-                .button(RichText::new("❌").size(15.0))
-                .on_hover_text("Close")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("❌", "Close").clicked() {
                 self.statement = Table::default();
                 self.summary = Table::default();
             }

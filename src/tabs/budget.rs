@@ -3,9 +3,8 @@ use crate::{
     file::export_file,
     table::{Table, TableView},
     types::BudgyError,
-    ui::{ResponseExt as _, UiExt as _},
+    ui::{ButtonExt as _, ResponseExt as _, UiExt as _},
 };
-use egui::RichText;
 
 impl Budgy {
     pub fn display_budget_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -29,41 +28,22 @@ impl Budgy {
 
     fn budget_options(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.table_options(|ui| {
-            if ui
-                .button(RichText::new("📥").size(15.0))
-                .on_hover_text("Import")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
-            if ui
-                .button(RichText::new("📤").size(15.0))
-                .on_hover_text("Export")
-                .point()
-                .clicked()
-            {
+
+            if ui.icon_button("📤", "Export").clicked() {
                 if self.budget.name.is_empty() {
                     self.budget.name = "budget.csv".to_owned();
                 }
                 export_file(&self.tx, &self.budget)?;
             }
             ui.separator();
-            if ui
-                .toggle_value(&mut self.edit_mode, RichText::new("✏️").size(15.0))
-                .on_hover_text("Edit")
-                .point()
-                .changed()
-            {
+            if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
                 self.summary = Table::default();
             }
             ui.separator();
-            if ui
-                .button(RichText::new("❌").size(15.0))
-                .on_hover_text("Close")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("❌", "Close").clicked() {
                 self.budget = Table::default();
                 self.summary = Table::default();
             }

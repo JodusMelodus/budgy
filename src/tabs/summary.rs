@@ -3,9 +3,9 @@ use crate::{
     file::export_file,
     table::{Table, TableView},
     types::BudgyError,
-    ui::{ResponseExt as _, UiExt as _},
+    ui::{ButtonExt as _, ResponseExt as _, UiExt as _},
 };
-use egui::{RichText, vec2};
+use egui::vec2;
 use polars::{
     datatypes::DataType,
     frame::DataFrame,
@@ -83,20 +83,10 @@ impl Budgy {
 
     fn summary_options(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.table_options(|ui| {
-            if ui
-                .button(RichText::new("📥").size(15.0))
-                .on_hover_text("Import")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
-            if ui
-                .button(RichText::new("📤").size(15.0))
-                .on_hover_text("Export")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("📤", "Export").clicked() {
                 if self.summary.name.is_empty() {
                     self.summary.name = "summary.csv".to_owned();
                 }
