@@ -1,4 +1,7 @@
+use egui::Theme;
 use polars::error::PolarsError;
+
+use crate::{formatting::CurrencyFormatting, tabs::Tabs};
 
 #[derive(
     serde::Serialize,
@@ -39,6 +42,14 @@ pub enum BudgyError {
     EmptyFile,
     #[error("File Error: {0}")]
     File(#[from] std::io::Error),
-    #[error("No Dataframe: {0}")]
-    NoDataFrame(String),
+}
+
+#[derive(serde::Serialize, serde::Deserialize, smart_default::SmartDefault)]
+pub struct Settings {
+    pub banking_agency: BankingAgency,
+    pub current_tab: Tabs,
+    pub formatting: CurrencyFormatting,
+    #[default(Theme::Dark)]
+    pub theme: Theme,
+    pub navigation_collapsed: bool,
 }

@@ -2,7 +2,7 @@ use crate::types::BudgyError;
 use indexmap::IndexMap;
 use polars::{
     datatypes::DataType,
-    frame::DataFrame,
+    frame::{DataFrame, column::Column},
     io::{
         SerReader as _, SerWriter as _,
         csv::{
@@ -12,7 +12,7 @@ use polars::{
     },
     lazy::{dsl::dtype_col, frame::IntoLazy as _},
 };
-use std::{collections::HashMap, io::Cursor};
+use std::io::Cursor;
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub enum TableKind {
@@ -24,12 +24,9 @@ pub enum TableKind {
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Table {
-    pub df: Option<DataFrame>,
+    pub df: DataFrame,
     pub name: String,
     pub kind: TableKind,
-
-    pub edit_mode: bool,
-    pub edits: HashMap<(usize, usize), String>,
 
     pub sorting: IndexMap<String, bool>,
     pub filter: IndexMap<String, String>,
@@ -38,11 +35,11 @@ pub struct Table {
 impl Table {
     pub fn new(df: DataFrame) -> Result<Self, BudgyError> {
         Ok(Self {
-            df: Some(
-                df.lazy()
-                    .with_columns([dtype_col(&DataType::Float64).fill_null(0.0)])
-                    .collect()?,
-            ),
+            df: df
+                .lazy()
+                .with_columns([dtype_col(&DataType::Float64).fill_null(0.0)])
+                .collect()?,
+
             ..Default::default()
         })
     }
@@ -69,11 +66,8 @@ impl Table {
     }
 
     pub fn to_bytes(&self) -> Result<Vec<u8>, BudgyError> {
-        let Some(mut df) = self.df.clone() else {
-            return Err(BudgyError::NoDataFrame(self.name.clone()));
-        };
-
         let mut bytes = Vec::new();
+        let mut df = self.df.clone();
 
         CsvWriter::new(&mut bytes)
             .include_header(true)
@@ -81,5 +75,26 @@ impl Table {
             .finish(&mut df)?;
 
         Ok(bytes)
+    }
+
+    pub fn apply_edit(&mut self, row: usize, col: usize, text: &str) -> Result<(), BudgyError> {
+        let column = &self.df.get_columns()[col];
+        let new = match column.dtype() {
+            DataType::Float64 => {
+                let mut v: Vec<Option<f64>> = column.f64()?.iter().collect();
+                v[row] = text.trim().parse().ok();
+                Column::new(column.name().clone(), v)
+            }
+            DataType::String => {
+                let mut v: Vec<Option<String>> =
+                    column.str()?.iter().map(|s| s.map(str::to_owned)).collect();
+                v[row] = Some(text.to_owned());
+                Column::new(column.name().clone(), v)
+            }
+            _ => return Ok(()),
+        };
+        self.df.replace_column(col, new)?;
+
+        Ok(())
     }
 }

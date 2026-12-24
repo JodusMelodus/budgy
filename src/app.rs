@@ -1,10 +1,9 @@
 use crate::{
     file::FileIo,
     message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
-    settings::Settings,
     table::Table,
     tabs::Tabs,
-    types::BudgyError,
+    types::{BudgyError, Settings},
 };
 use std::sync::mpsc::{Receiver, Sender, channel};
 
@@ -19,6 +18,7 @@ pub struct Budgy {
     pub settings: Settings,
     pub error: Option<String>,
     pub show_clear_cache_dialog: bool,
+    pub edit_mode: bool,
 }
 
 impl Budgy {
@@ -52,6 +52,7 @@ impl Budgy {
             clear_cache: false,
             settings,
             show_clear_cache_dialog: false,
+            edit_mode: false,
         }
     }
 }
@@ -128,7 +129,6 @@ impl eframe::App for Budgy {
                     BudgyError::Polars(e) => e.to_string(),
                     BudgyError::EmptyFile => "File is empty".to_owned(),
                     BudgyError::File(e) => e.to_string(),
-                    BudgyError::NoDataFrame(name) => format!("Missing Frame: {name}"),
                 });
             }
         });

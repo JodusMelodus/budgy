@@ -1,8 +1,8 @@
 use crate::{
     app::Budgy,
-    extra_ui::{ResponseExt as _, UiExt as _},
-    table::{Table, TableKind},
+    table::{Table, TableKind, TableView},
     types::{BankingAgency, BudgyError},
+    ui::{ResponseExt as _, UiExt as _},
 };
 use egui::{Align, Button, Color32, Layout, RichText, vec2};
 
@@ -13,9 +13,7 @@ impl Budgy {
             self.statement_options(ui);
 
             ui.scroll_area("statement", |ui| {
-                if ui.display_table("statement", &mut self.statement, &self.settings.formatting)? {
-                    Ok::<(), BudgyError>(())
-                } else {
+                if self.statement.df.is_empty() {
                     ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
 
                     match self.settings.banking_agency {
@@ -27,8 +25,12 @@ impl Budgy {
                             );
                         }
                     }
-                    Ok(())
+                } else {
+                    TableView::new(&mut self.statement, &self.settings.formatting, "statement")
+                        .show(ui, &self.edit_mode)?;
                 }
+
+                Ok(())
             })
         })
     }
@@ -45,10 +47,7 @@ impl Budgy {
             }
             ui.separator();
             if ui
-                .toggle_value(
-                    &mut self.statement.edit_mode,
-                    RichText::new("✏️").size(15.0),
-                )
+                .toggle_value(&mut self.edit_mode, RichText::new("✏️").size(15.0))
                 .on_hover_text("Edit")
                 .point()
                 .changed()

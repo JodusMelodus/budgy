@@ -1,8 +1,9 @@
 use crate::{
     app::Budgy,
-    extra_ui::{ResponseExt as _, UiExt as _},
-    table::{Table, TableKind},
+    file::export_file,
+    table::{Table, TableKind, TableView},
     types::BudgyError,
+    ui::{ResponseExt as _, UiExt as _},
 };
 use egui::{Align, Layout, RichText};
 
@@ -13,13 +14,15 @@ impl Budgy {
             self.budget_options(ui)?;
 
             ui.scroll_area("budget", |ui| {
-                if ui.display_table("budget", &mut self.budget, &self.settings.formatting)? {
-                    Ok(())
-                } else if ui.button("Generate Blank Budget").point().clicked() {
-                    self.generate_blank_budget()
+                if self.budget.df.is_empty() {
+                    if ui.button("Generate Blank Budget").point().clicked() {
+                        self.generate_blank_budget()?;
+                    }
                 } else {
-                    Ok(())
+                    TableView::new(&mut self.budget, &self.settings.formatting, "budget")
+                        .show(ui, &self.edit_mode)?;
                 }
+                Ok(())
             })
         })
     }
@@ -43,11 +46,11 @@ impl Budgy {
                 if self.budget.name.is_empty() {
                     self.budget.name = "budget.csv".to_owned();
                 }
-                self.export_file(&self.budget)?;
+                export_file(&self.tx, &self.budget)?;
             }
             ui.separator();
             if ui
-                .toggle_value(&mut self.budget.edit_mode, RichText::new("✏️").size(15.0))
+                .toggle_value(&mut self.edit_mode, RichText::new("✏️").size(15.0))
                 .on_hover_text("Edit")
                 .point()
                 .changed()

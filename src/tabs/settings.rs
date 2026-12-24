@@ -1,9 +1,9 @@
 use crate::{
     app::Budgy,
-    extra_ui::{ResponseExt as _, UiExt as _},
     formatting::{CurrencyFormatting, CurrencySymbol},
     message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
     types::{BankingAgency, BudgyError},
+    ui::{ResponseExt as _, UiExt as _},
 };
 use egui::{ComboBox, Theme, vec2};
 use strum::IntoEnumIterator as _;
