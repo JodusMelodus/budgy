@@ -7,6 +7,12 @@ use crate::{
 };
 use std::sync::mpsc::{Receiver, Sender, channel};
 
+#[cfg(target_arch = "wasm32")]
+use crate::{
+    open_with::{register_context, take_files},
+    table::TableKind,
+};
+
 pub struct Budgy {
     pub statement: Table,
     pub budget: Table,
@@ -84,6 +90,9 @@ impl eframe::App for Budgy {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        #[cfg(target_arch = "wasm32")]
+        register_context(ui.ctx());
+
         ui.ctx().set_theme(self.settings.theme);
 
         while let Ok(file) = self.rx.try_recv() {
@@ -104,6 +113,11 @@ impl eframe::App for Budgy {
                     }
                 }
             }
+        }
+
+        #[cfg(target_arch = "wasm32")]
+        for (name, bytes) in take_files() {
+            self.budget = Table::from_import_file(name, TableKind::Budget, bytes).unwrap();
         }
 
         egui::Panel::bottom("footer").show(ui, |ui| {
