@@ -4,6 +4,8 @@ var filesToCache = [
   './index.html',
   './budgy.js',
   './budgy_bg.wasm',
+  './style.css',
+  './script.js'
 ];
 
 /* Start the service worker and cache all of the app's content */
@@ -28,7 +30,7 @@ self.addEventListener('activate', function (e) {
       .then(function (keys) {
         return Promise.all(
           keys
-            .filter(function (k) { return k !== cacheName; })
+            .filter(function (k) { return k !== cacheName && k !== 'shared-files'; })
             .map(function (k) { return caches.delete(k); })
         );
       })
@@ -38,13 +40,29 @@ self.addEventListener('activate', function (e) {
 
 /* Serve cached content when offline, only from the current cache */
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url)
 
-  e.respondWith(
-    caches.open(cacheName).then(function (cache) {
-      return cache.match(e.request).then(function (response) {
-        return response || fetch(e.request);
-      });
-    })
-  );
+
+  if (e.request.method === 'GET') {
+    e.respondWith(
+      caches.open(cacheName).then(function (cache) {
+        return cache.match(e.request).then(function (response) {
+          return response || fetch(e.request);
+        });
+      })
+    );
+  } else if (e.request.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    e.respondWith(
+      (async () => {
+        const form = await e.request.formData();
+        const file = form.get('file');
+        if (file) {
+          const cache = await caches.open('shared-files');
+          await cache.put('shared', new Response(file, {
+            headers: { 'X-Filename': file.name }
+          }));
+        }
+        return Response.redirect('./index.html?shared=1', 303);
+      })());
+  }
 });

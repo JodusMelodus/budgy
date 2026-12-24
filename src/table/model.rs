@@ -14,7 +14,7 @@ use polars::{
 };
 use std::io::Cursor;
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize, Debug)]
 pub enum TableKind {
     #[default]
     Budget,
@@ -44,25 +44,44 @@ impl Table {
         })
     }
 
-    pub fn from_import_file(
-        name: String,
-        kind: TableKind,
-        bytes: Vec<u8>,
-    ) -> Result<Self, BudgyError> {
+    pub fn from_import_file(name: String, bytes: Vec<u8>) -> Result<Self, BudgyError> {
         if bytes.is_empty() {
-            Err(BudgyError::EmptyFile)
-        } else {
-            let df = CsvReadOptions::default()
-                .with_has_header(true)
-                .with_parse_options(CsvParseOptions::default().with_try_parse_dates(true))
-                .into_reader_with_file_handle(Cursor::new(bytes))
-                .finish()?;
-
-            let mut table = Self::new(df)?;
-            table.name = name;
-            table.kind = kind;
-            Ok(table)
+            Err(BudgyError::EmptyFile)?;
         }
+
+        let df = CsvReadOptions::default()
+            .with_has_header(true)
+            .with_parse_options(CsvParseOptions::default().with_try_parse_dates(true))
+            .into_reader_with_file_handle(Cursor::new(bytes))
+            .finish()?;
+
+        let column_names = df
+            .get_column_names()
+            .iter()
+            .map(|c| c.to_string())
+            .collect::<Vec<String>>();
+
+        let mut table = Self::new(df)?;
+
+        table.kind = if column_names.contains(&"Category".to_owned())
+            && column_names.contains(&"Budget Amount".to_owned())
+            && column_names.len() == 2
+        {
+            TableKind::Budget
+        } else if column_names.contains(&"Account".to_owned())
+            && column_names.contains(&"Description".to_owned())
+        {
+            TableKind::Statement
+        } else if column_names.contains(&"Budget Amount".to_owned())
+            && column_names.contains(&"Balance".to_owned())
+        {
+            TableKind::Summary
+        } else {
+            Err(BudgyError::UnknownFile(name.clone()))?
+        };
+
+        table.name = name;
+        Ok(table)
     }
 
     pub fn to_bytes(&self) -> Result<Vec<u8>, BudgyError> {

@@ -1,6 +1,6 @@
 use crate::{
     app::Budgy,
-    table::{Table, TableKind, TableView},
+    table::{Table, TableView},
     types::{BankingAgency, BudgyError},
     ui::{ResponseExt as _, UiExt as _},
 };
@@ -43,7 +43,7 @@ impl Budgy {
                 .point()
                 .clicked()
             {
-                self.import_file(TableKind::Statement);
+                self.import_file();
             }
             ui.separator();
             if ui
