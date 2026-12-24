@@ -1,11 +1,11 @@
 use crate::{
     app::Budgy,
     file::{FileIo, execute_async},
-    table::{Table, TableKind},
+    table::Table,
 };
 
 impl Budgy {
-    pub fn import_file(&self, table_kind: TableKind) {
+    pub fn import_file(&self) {
         let tx = self.tx.clone();
 
         log::info!("Importing file...");
@@ -23,7 +23,6 @@ impl Budgy {
 
             if let Err(e) = tx.send(FileIo::Import(Table::from_import_file(
                 file.file_name(),
-                table_kind,
                 file.read().await,
             ))) {
                 log::error!("Failed to send imported file: {e}");

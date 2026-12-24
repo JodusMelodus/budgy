@@ -42,6 +42,8 @@ pub enum BudgyError {
     EmptyFile,
     #[error("File Error: {0}")]
     File(#[from] std::io::Error),
+    #[error("Unknown file: {0}")]
+    UnknownFile(String),
 }
 
 #[derive(serde::Serialize, serde::Deserialize, smart_default::SmartDefault)]

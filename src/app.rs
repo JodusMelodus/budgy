@@ -8,10 +8,7 @@ use crate::{
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 #[cfg(target_arch = "wasm32")]
-use crate::{
-    open_with::{register_context, take_files},
-    table::TableKind,
-};
+use crate::open_with::{register_context, take_files};
 
 pub struct Budgy {
     pub statement: Table,
@@ -117,7 +114,7 @@ impl eframe::App for Budgy {
 
         #[cfg(target_arch = "wasm32")]
         for (name, bytes) in take_files() {
-            self.budget = Table::from_import_file(name, TableKind::Budget, bytes).unwrap();
+            self.budget = Table::from_import_file(name, bytes).unwrap();
         }
 
         egui::Panel::bottom("footer").show(ui, |ui| {
@@ -143,6 +140,7 @@ impl eframe::App for Budgy {
                     BudgyError::Polars(e) => e.to_string(),
                     BudgyError::EmptyFile => "File is empty".to_owned(),
                     BudgyError::File(e) => e.to_string(),
+                    BudgyError::UnknownFile(e) => e,
                 });
             }
         });

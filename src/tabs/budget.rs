@@ -1,7 +1,7 @@
 use crate::{
     app::Budgy,
     file::export_file,
-    table::{Table, TableKind, TableView},
+    table::{Table, TableView},
     types::BudgyError,
     ui::{ResponseExt as _, UiExt as _},
 };
@@ -35,7 +35,7 @@ impl Budgy {
                 .point()
                 .clicked()
             {
-                self.import_file(TableKind::Budget);
+                self.import_file();
             }
             if ui
                 .button(RichText::new("📤").size(15.0))

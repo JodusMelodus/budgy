@@ -1,7 +1,7 @@
 use crate::{
     app::Budgy,
     file::export_file,
-    table::{Table, TableKind, TableView},
+    table::{Table, TableView},
     types::BudgyError,
     ui::{ResponseExt as _, UiExt as _},
 };
@@ -76,8 +76,7 @@ impl Budgy {
                 }
 
                 TableView::new(&mut self.summary, &self.settings.formatting, "summary")
-                    .show(ui, &self.edit_mode)?;
-                Ok(())
+                    .show(ui, &self.edit_mode)
             })
         })
     }
@@ -90,7 +89,7 @@ impl Budgy {
                 .point()
                 .clicked()
             {
-                self.import_file(TableKind::Summary);
+                self.import_file();
             }
             if ui
                 .button(RichText::new("📤").size(15.0))
