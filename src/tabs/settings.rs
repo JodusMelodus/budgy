@@ -42,7 +42,9 @@ impl Budgy {
                     if self.show_clear_cache_dialog {
                         match ui.message_dialog(
                             "Confirm",
-                            "Are you sure you want to clear the cache?",
+                            |ui| {
+                                ui.label("Are you sure you want to clear the cache?");
+                            },
                             MessageDialogKind::Info,
                             MessageDialogButtons::YesCancel,
                         ) {

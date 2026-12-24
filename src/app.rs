@@ -156,7 +156,9 @@ impl eframe::App for Budgy {
             && matches!(
                 ui.message_dialog(
                     "Error",
-                    &error,
+                    |ui| {
+                        ui.label(&error);
+                    },
                     MessageDialogKind::Error,
                     MessageDialogButtons::Ok,
                 ),

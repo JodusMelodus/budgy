@@ -1,8 +1,9 @@
 use crate::{
     app::Budgy,
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
     table::{Table, TableView},
     types::BudgyError,
-    ui::{ButtonExt as _, ResponseExt as _, UiExt as _},
+    ui::{ButtonExt as _, UiExt as _},
 };
 use egui::{Button, vec2};
 
@@ -12,10 +13,18 @@ impl Budgy {
             ui.caption("Statement");
             self.statement_options(ui);
 
-            if self.show_statement_import_steps {
-                egui::Modal::new(egui::Id::new("statement-steps")).show(ui.ctx(), |ui| {
-                    self.capitec_steps(ui);
-                });
+            if self.show_statement_import_steps
+                && matches!(
+                    ui.message_dialog(
+                        "Statement import steps",
+                        Self::capitec_steps,
+                        MessageDialogKind::Info,
+                        MessageDialogButtons::Ok,
+                    ),
+                    Some(MessageDialogResponse::Ok)
+                )
+            {
+                self.show_statement_import_steps = false;
             }
 
             TableView::new(&mut self.statement, &self.settings.formatting, "statement")
@@ -46,7 +55,7 @@ impl Budgy {
         });
     }
 
-    fn capitec_steps(&mut self, ui: &mut egui::Ui) {
+    fn capitec_steps(ui: &mut egui::Ui) {
         ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
         ui.title("Capitec");
         ui.heading("Mobile Banking");
@@ -80,10 +89,5 @@ impl Budgy {
         });
         ui.label("• Download the transaction history");
         ui.label("• Choose the CSV option when prompted and press download");
-
-        ui.add_space(20.0);
-        if ui.button("Ok").point().clicked() {
-            self.show_statement_import_steps = false;
-        }
     }
 }
