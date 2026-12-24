@@ -114,7 +114,12 @@ impl eframe::App for Budgy {
 
         #[cfg(target_arch = "wasm32")]
         for (name, bytes) in take_files() {
-            self.budget = Table::from_import_file(name, bytes).unwrap();
+            let table = Table::from_import_file(name, bytes).unwrap();
+            match table.kind {
+                crate::table::TableKind::Budget => self.budget = table,
+                crate::table::TableKind::Statement => self.statement = table,
+                crate::table::TableKind::Summary => self.summary = table,
+            }
         }
 
         egui::Panel::bottom("footer").show(ui, |ui| {
