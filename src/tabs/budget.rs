@@ -5,7 +5,7 @@ use crate::{
     types::BudgyError,
     ui::{ResponseExt as _, UiExt as _},
 };
-use egui::{Align, Layout, RichText};
+use egui::RichText;
 
 impl Budgy {
     pub fn display_budget_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -67,10 +67,6 @@ impl Budgy {
                 self.budget = Table::default();
                 self.summary = Table::default();
             }
-
-            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                ui.weak(&self.budget.name);
-            });
 
             Ok(())
         })
