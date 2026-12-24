@@ -13,8 +13,7 @@ impl Budgy {
             self.budget_options(ui)?;
 
             TableView::new(&mut self.budget, &self.settings.formatting, "budget")
-                    .show(ui, &self.edit_mode)
-            
+                .show(ui, &self.edit_mode)
         })
     }
 

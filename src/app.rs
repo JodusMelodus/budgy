@@ -22,6 +22,7 @@ pub struct Budgy {
     pub error: Option<String>,
     pub show_clear_cache_dialog: bool,
     pub edit_mode: bool,
+    pub show_statement_import_steps: bool,
 }
 
 impl Budgy {
@@ -56,6 +57,7 @@ impl Budgy {
             settings,
             show_clear_cache_dialog: false,
             edit_mode: false,
+            show_statement_import_steps: false,
         }
     }
 }

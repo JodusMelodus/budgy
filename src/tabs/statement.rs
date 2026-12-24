@@ -1,10 +1,10 @@
 use crate::{
     app::Budgy,
     table::{Table, TableView},
-    types::{BankingAgency, BudgyError},
-    ui::{ButtonExt as _, UiExt as _},
+    types::BudgyError,
+    ui::{ButtonExt as _, ResponseExt as _, UiExt as _},
 };
-use egui::{Button, Color32, vec2};
+use egui::{Button, vec2};
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -12,22 +12,14 @@ impl Budgy {
             ui.caption("Statement");
             self.statement_options(ui);
 
-            if self.statement.df.is_empty() {
-                ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
-
-                match self.settings.banking_agency {
-                    BankingAgency::Capitec => Self::capitec_steps(ui),
-                    _ => {
-                        ui.colored_label(
-                            Color32::DARK_RED,
-                            format!("{:?} is not yet supported", self.settings.banking_agency),
-                        );
-                    }
-                }
-            } else {
-                TableView::new(&mut self.statement, &self.settings.formatting, "statement")
-                    .show(ui, &self.edit_mode)?;
+            if self.show_statement_import_steps {
+                egui::Modal::new(egui::Id::new("statement-steps")).show(ui.ctx(), |ui| {
+                    self.capitec_steps(ui);
+                });
             }
+
+            TableView::new(&mut self.statement, &self.settings.formatting, "statement")
+                .show(ui, &self.edit_mode)?;
 
             Ok(())
         })
@@ -43,6 +35,10 @@ impl Budgy {
                 self.summary = Table::default();
             }
             ui.separator();
+            if ui.icon_button("❔", "Import statement steps").clicked() {
+                self.show_statement_import_steps = true;
+            }
+            ui.separator();
             if ui.icon_button("❌", "Close").clicked() {
                 self.statement = Table::default();
                 self.summary = Table::default();
@@ -50,7 +46,8 @@ impl Budgy {
         });
     }
 
-    fn capitec_steps(ui: &mut egui::Ui) {
+    fn capitec_steps(&mut self, ui: &mut egui::Ui) {
+        ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
         ui.title("Capitec");
         ui.heading("Mobile Banking");
         ui.label(
@@ -83,5 +80,10 @@ impl Budgy {
         });
         ui.label("• Download the transaction history");
         ui.label("• Choose the CSV option when prompted and press download");
+
+        ui.add_space(20.0);
+        if ui.button("Ok").point().clicked() {
+            self.show_statement_import_steps = false;
+        }
     }
 }
