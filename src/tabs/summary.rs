@@ -1,11 +1,11 @@
 use crate::{
     app::Budgy,
     file::export_file,
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
     table::{Table, TableView},
     types::BudgyError,
     ui::{ButtonExt as _, UiExt as _},
 };
-use egui::vec2;
 use polars::{
     datatypes::DataType,
     frame::DataFrame,
@@ -22,8 +22,21 @@ impl Budgy {
             ui.caption("Summary");
             self.summary_options(ui)?;
 
-            ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
-            ui.label("• If you have a previous summary import it");
+            if self.show_summary_help
+                && matches!(
+                    ui.message_dialog(
+                        "Summary Help",
+                        |ui| {
+                            ui.label("• If you have a previous summary import it");
+                        },
+                        MessageDialogKind::Info,
+                        MessageDialogButtons::Ok,
+                    ),
+                    Some(MessageDialogResponse::Ok)
+                )
+            {
+                self.show_summary_help = false;
+            }
 
             TableView::new(&mut self.summary, &self.settings.formatting, "summary")
                 .show(ui, &self.edit_mode)
@@ -87,6 +100,9 @@ impl Budgy {
                 ]);
 
                 self.summary = Table::new(add_total_row(summary)?)?;
+            }
+            if ui.icon_button("❔", "Help").clicked() {
+                self.show_summary_help = true;
             }
             Ok(())
         })

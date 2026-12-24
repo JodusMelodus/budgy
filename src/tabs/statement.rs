@@ -13,10 +13,10 @@ impl Budgy {
             ui.caption("Statement");
             self.statement_options(ui);
 
-            if self.show_statement_import_steps
+            if self.show_statement_help
                 && matches!(
                     ui.message_dialog(
-                        "Statement import steps",
+                        "Statement Help",
                         Self::capitec_steps,
                         MessageDialogKind::Info,
                         MessageDialogButtons::Ok,
@@ -24,7 +24,7 @@ impl Budgy {
                     Some(MessageDialogResponse::Ok)
                 )
             {
-                self.show_statement_import_steps = false;
+                self.show_statement_help = false;
             }
 
             TableView::new(&mut self.statement, &self.settings.formatting, "statement")
@@ -45,7 +45,7 @@ impl Budgy {
             }
             ui.separator();
             if ui.icon_button("❔", "Import statement steps").clicked() {
-                self.show_statement_import_steps = true;
+                self.show_statement_help = true;
             }
             ui.separator();
             if ui.icon_button("❌", "Close").clicked() {
