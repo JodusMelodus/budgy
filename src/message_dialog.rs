@@ -31,7 +31,7 @@ pub trait UiExt {
     fn message_dialog(
         &self,
         title: &str,
-        message: &str,
+        add_contents: impl FnOnce(&mut Self),
         kind: MessageDialogKind,
         buttons: MessageDialogButtons,
     ) -> Option<MessageDialogResponse>;
@@ -41,18 +41,16 @@ impl UiExt for egui::Ui {
     fn message_dialog(
         &self,
         title: &str,
-        message: &str,
+        add_contents: impl FnOnce(&mut Self),
         kind: MessageDialogKind,
         buttons: MessageDialogButtons,
     ) -> Option<MessageDialogResponse> {
-        egui::Modal::new(egui::Id::new(format!("{title}{message}")))
+        egui::Modal::new(egui::Id::new(title))
             .show(self.ctx(), |ui| {
                 egui::Frame::new()
                     .inner_margin(egui::Margin::same(20))
                     .show(ui, |ui| {
                         ui.set_width(300.0);
-                        ui.spacing_mut().button_padding = egui::vec2(12.0, 8.0);
-
                         ui.horizontal(|ui| {
                             ui.heading(format!(
                                 "{} {title}",
@@ -62,26 +60,12 @@ impl UiExt for egui::Ui {
                                     MessageDialogKind::Warning => "⚠️",
                                 }
                             ));
-
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    if ui
-                                        .button("📄")
-                                        .point()
-                                        .on_hover_text("Copy message")
-                                        .clicked()
-                                    {
-                                        ui.ctx().copy_text(message.to_owned());
-                                    }
-                                },
-                            );
                         });
                         ui.separator();
                         ui.add_space(8.0);
-                        ui.label(message);
+                        add_contents(ui);
                         ui.add_space(12.0);
-
+                        ui.spacing_mut().button_padding = egui::vec2(12.0, 8.0);
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             match buttons {
                                 MessageDialogButtons::Ok => {

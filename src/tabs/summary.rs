@@ -1,11 +1,11 @@
 use crate::{
     app::Budgy,
     file::export_file,
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
     table::{Table, TableView},
     types::BudgyError,
-    ui::{ResponseExt as _, UiExt as _},
+    ui::{ButtonExt as _, UiExt as _},
 };
-use egui::{RichText, vec2};
 use polars::{
     datatypes::DataType,
     frame::DataFrame,
@@ -22,86 +22,87 @@ impl Budgy {
             ui.caption("Summary");
             self.summary_options(ui)?;
 
-            ui.scroll_area("summary", |ui| {
-                ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
-                ui.label("• If you have a previous summary import it");
+            if self.show_summary_help
+                && matches!(
+                    ui.message_dialog(
+                        "Summary Help",
+                        |ui| {
+                            ui.label("• If you have a previous summary import it");
+                        },
+                        MessageDialogKind::Info,
+                        MessageDialogButtons::Ok,
+                    ),
+                    Some(MessageDialogResponse::Ok)
+                )
+            {
+                self.show_summary_help = false;
+            }
 
-                if ui.button("Generate Summary").point().clicked() {
-                    let statement = self
-                        .statement
-                        .df
-                        .clone()
-                        .lazy()
-                        .select([
-                            col("Category"),
-                            col("Money In"),
-                            col("Money Out"),
-                            col("Fee"),
-                        ])
-                        .group_by([col("Category")])
-                        .agg([
-                            col("Money In").sum(),
-                            col("Money Out").sum(),
-                            col("Fee").sum(),
-                        ]);
-
-                    let budget = self.budget.df.clone().lazy();
-                    let mut summary = budget
-                        .left_join(statement, col("Category"), col("Category"))
-                        .with_column(
-                            (col("Money In") + col("Money Out") + col("Fee")).alias("Net"),
-                        );
-
-                    let previous_summary = self.add_previous_summary(&mut summary);
-
-                    summary = summary.with_columns([
-                        (col("Net")
-                            + if previous_summary {
-                                col("Previous Balance")
-                            } else {
-                                0.0.lit()
-                            })
-                        .alias("Balance"),
-                        (col("Net")
-                            + if previous_summary {
-                                col("Previous Balance")
-                            } else {
-                                0.0.lit()
-                            }
-                            - col("Budget Amount"))
-                        .alias("Budget Balance"),
-                    ]);
-
-                    self.summary = Table::new(add_total_row(summary)?)?;
-                }
-
-                TableView::new(&mut self.summary, &self.settings.formatting, "summary")
-                    .show(ui, &self.edit_mode)
-            })
+            TableView::new(&mut self.summary, &self.settings.formatting, "summary")
+                .show(ui, &self.edit_mode)
         })
     }
 
     fn summary_options(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
         ui.table_options(|ui| {
-            if ui
-                .button(RichText::new("📥").size(15.0))
-                .on_hover_text("Import")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
-            if ui
-                .button(RichText::new("📤").size(15.0))
-                .on_hover_text("Export")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("📤", "Export").clicked() {
                 if self.summary.name.is_empty() {
                     self.summary.name = "summary.csv".to_owned();
                 }
 
                 export_file(&self.tx, &self.summary)?;
+            }
+            if ui.icon_button("📊", "Generate").clicked() {
+                let statement = self
+                    .statement
+                    .df
+                    .clone()
+                    .lazy()
+                    .select([
+                        col("Category"),
+                        col("Money In"),
+                        col("Money Out"),
+                        col("Fee"),
+                    ])
+                    .group_by([col("Category")])
+                    .agg([
+                        col("Money In").sum(),
+                        col("Money Out").sum(),
+                        col("Fee").sum(),
+                    ]);
+
+                let budget = self.budget.df.clone().lazy();
+                let mut summary = budget
+                    .left_join(statement, col("Category"), col("Category"))
+                    .with_column((col("Money In") + col("Money Out") + col("Fee")).alias("Net"));
+
+                let previous_summary = self.add_previous_summary(&mut summary);
+
+                summary = summary.with_columns([
+                    (col("Net")
+                        + if previous_summary {
+                            col("Previous Balance")
+                        } else {
+                            0.0.lit()
+                        })
+                    .alias("Balance"),
+                    (col("Net")
+                        + if previous_summary {
+                            col("Previous Balance")
+                        } else {
+                            0.0.lit()
+                        }
+                        - col("Budget Amount"))
+                    .alias("Budget Balance"),
+                ]);
+
+                self.summary = Table::new(add_total_row(summary)?)?;
+            }
+            if ui.icon_button("❔", "Help").clicked() {
+                self.show_summary_help = true;
             }
             Ok(())
         })

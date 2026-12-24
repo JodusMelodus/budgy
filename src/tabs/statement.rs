@@ -1,10 +1,11 @@
 use crate::{
     app::Budgy,
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
     table::{Table, TableView},
-    types::{BankingAgency, BudgyError},
-    ui::{ResponseExt as _, UiExt as _},
+    types::BudgyError,
+    ui::{ButtonExt as _, UiExt as _},
 };
-use egui::{Button, Color32, RichText, vec2};
+use egui::{Button, vec2};
 
 impl Budgy {
     pub fn display_statement_tab(&mut self, ui: &mut egui::Ui) -> Result<(), BudgyError> {
@@ -12,55 +13,42 @@ impl Budgy {
             ui.caption("Statement");
             self.statement_options(ui);
 
-            ui.scroll_area("statement", |ui| {
-                if self.statement.df.is_empty() {
-                    ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
+            if self.show_statement_help
+                && matches!(
+                    ui.message_dialog(
+                        "Statement Help",
+                        Self::capitec_steps,
+                        MessageDialogKind::Info,
+                        MessageDialogButtons::Ok,
+                    ),
+                    Some(MessageDialogResponse::Ok)
+                )
+            {
+                self.show_statement_help = false;
+            }
 
-                    match self.settings.banking_agency {
-                        BankingAgency::Capitec => Self::capitec_steps(ui),
-                        _ => {
-                            ui.colored_label(
-                                Color32::DARK_RED,
-                                format!("{:?} is not yet supported", self.settings.banking_agency),
-                            );
-                        }
-                    }
-                } else {
-                    TableView::new(&mut self.statement, &self.settings.formatting, "statement")
-                        .show(ui, &self.edit_mode)?;
-                }
+            TableView::new(&mut self.statement, &self.settings.formatting, "statement")
+                .show(ui, &self.edit_mode)?;
 
-                Ok(())
-            })
+            Ok(())
         })
     }
 
     fn statement_options(&mut self, ui: &mut egui::Ui) {
         ui.table_options(|ui| {
-            if ui
-                .button(RichText::new("📥").size(15.0))
-                .on_hover_text("Import")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
             ui.separator();
-            if ui
-                .toggle_value(&mut self.edit_mode, RichText::new("✏️").size(15.0))
-                .on_hover_text("Edit")
-                .point()
-                .changed()
-            {
+            if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
                 self.summary = Table::default();
             }
             ui.separator();
-            if ui
-                .button(RichText::new("❌").size(15.0))
-                .on_hover_text("Close")
-                .point()
-                .clicked()
-            {
+            if ui.icon_button("❔", "Import statement steps").clicked() {
+                self.show_statement_help = true;
+            }
+            ui.separator();
+            if ui.icon_button("❌", "Close").clicked() {
                 self.statement = Table::default();
                 self.summary = Table::default();
             }
@@ -68,6 +56,7 @@ impl Budgy {
     }
 
     fn capitec_steps(ui: &mut egui::Ui) {
+        ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
         ui.title("Capitec");
         ui.heading("Mobile Banking");
         ui.label(
