@@ -3,7 +3,7 @@ use crate::{
     file::export_file,
     table::{Table, TableView},
     types::BudgyError,
-    ui::{ButtonExt as _, ResponseExt as _, UiExt as _},
+    ui::{ButtonExt as _, UiExt as _},
 };
 use egui::vec2;
 use polars::{
@@ -26,55 +26,6 @@ impl Budgy {
                 ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
                 ui.label("• If you have a previous summary import it");
 
-                if ui.button("Generate Summary").point().clicked() {
-                    let statement = self
-                        .statement
-                        .df
-                        .clone()
-                        .lazy()
-                        .select([
-                            col("Category"),
-                            col("Money In"),
-                            col("Money Out"),
-                            col("Fee"),
-                        ])
-                        .group_by([col("Category")])
-                        .agg([
-                            col("Money In").sum(),
-                            col("Money Out").sum(),
-                            col("Fee").sum(),
-                        ]);
-
-                    let budget = self.budget.df.clone().lazy();
-                    let mut summary = budget
-                        .left_join(statement, col("Category"), col("Category"))
-                        .with_column(
-                            (col("Money In") + col("Money Out") + col("Fee")).alias("Net"),
-                        );
-
-                    let previous_summary = self.add_previous_summary(&mut summary);
-
-                    summary = summary.with_columns([
-                        (col("Net")
-                            + if previous_summary {
-                                col("Previous Balance")
-                            } else {
-                                0.0.lit()
-                            })
-                        .alias("Balance"),
-                        (col("Net")
-                            + if previous_summary {
-                                col("Previous Balance")
-                            } else {
-                                0.0.lit()
-                            }
-                            - col("Budget Amount"))
-                        .alias("Budget Balance"),
-                    ]);
-
-                    self.summary = Table::new(add_total_row(summary)?)?;
-                }
-
                 TableView::new(&mut self.summary, &self.settings.formatting, "summary")
                     .show(ui, &self.edit_mode)
             })
@@ -92,6 +43,52 @@ impl Budgy {
                 }
 
                 export_file(&self.tx, &self.summary)?;
+            }
+            if ui.icon_button("📊", "Generate").clicked() {
+                let statement = self
+                    .statement
+                    .df
+                    .clone()
+                    .lazy()
+                    .select([
+                        col("Category"),
+                        col("Money In"),
+                        col("Money Out"),
+                        col("Fee"),
+                    ])
+                    .group_by([col("Category")])
+                    .agg([
+                        col("Money In").sum(),
+                        col("Money Out").sum(),
+                        col("Fee").sum(),
+                    ]);
+
+                let budget = self.budget.df.clone().lazy();
+                let mut summary = budget
+                    .left_join(statement, col("Category"), col("Category"))
+                    .with_column((col("Money In") + col("Money Out") + col("Fee")).alias("Net"));
+
+                let previous_summary = self.add_previous_summary(&mut summary);
+
+                summary = summary.with_columns([
+                    (col("Net")
+                        + if previous_summary {
+                            col("Previous Balance")
+                        } else {
+                            0.0.lit()
+                        })
+                    .alias("Balance"),
+                    (col("Net")
+                        + if previous_summary {
+                            col("Previous Balance")
+                        } else {
+                            0.0.lit()
+                        }
+                        - col("Budget Amount"))
+                    .alias("Budget Balance"),
+                ]);
+
+                self.summary = Table::new(add_total_row(summary)?)?;
             }
             Ok(())
         })

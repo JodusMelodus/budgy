@@ -3,7 +3,7 @@ use crate::{
     file::export_file,
     table::{Table, TableView},
     types::BudgyError,
-    ui::{ButtonExt as _, ResponseExt as _, UiExt as _},
+    ui::{ButtonExt as _, UiExt as _},
 };
 
 impl Budgy {
@@ -13,15 +13,8 @@ impl Budgy {
             self.budget_options(ui)?;
 
             ui.scroll_area("budget", |ui| {
-                if self.budget.df.is_empty() {
-                    if ui.button("Generate Blank Budget").point().clicked() {
-                        self.generate_blank_budget()?;
-                    }
-                } else {
-                    TableView::new(&mut self.budget, &self.settings.formatting, "budget")
-                        .show(ui, &self.edit_mode)?;
-                }
-                Ok(())
+                TableView::new(&mut self.budget, &self.settings.formatting, "budget")
+                    .show(ui, &self.edit_mode)
             })
         })
     }
@@ -37,6 +30,9 @@ impl Budgy {
                     self.budget.name = "budget.csv".to_owned();
                 }
                 export_file(&self.tx, &self.budget)?;
+            }
+            if ui.icon_button("➕", "Generate budget").clicked() {
+                self.generate_blank_budget()?;
             }
             ui.separator();
             if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
