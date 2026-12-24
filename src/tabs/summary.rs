@@ -22,13 +22,11 @@ impl Budgy {
             ui.caption("Summary");
             self.summary_options(ui)?;
 
-            ui.scroll_area("summary", |ui| {
-                ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
-                ui.label("• If you have a previous summary import it");
+            ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
+            ui.label("• If you have a previous summary import it");
 
-                TableView::new(&mut self.summary, &self.settings.formatting, "summary")
-                    .show(ui, &self.edit_mode)
-            })
+            TableView::new(&mut self.summary, &self.settings.formatting, "summary")
+                .show(ui, &self.edit_mode)
         })
     }
 

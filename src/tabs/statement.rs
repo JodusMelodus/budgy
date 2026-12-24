@@ -12,26 +12,24 @@ impl Budgy {
             ui.caption("Statement");
             self.statement_options(ui);
 
-            ui.scroll_area("statement", |ui| {
-                if self.statement.df.is_empty() {
-                    ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
+            if self.statement.df.is_empty() {
+                ui.spacing_mut().item_spacing = vec2(5.0, 10.0);
 
-                    match self.settings.banking_agency {
-                        BankingAgency::Capitec => Self::capitec_steps(ui),
-                        _ => {
-                            ui.colored_label(
-                                Color32::DARK_RED,
-                                format!("{:?} is not yet supported", self.settings.banking_agency),
-                            );
-                        }
+                match self.settings.banking_agency {
+                    BankingAgency::Capitec => Self::capitec_steps(ui),
+                    _ => {
+                        ui.colored_label(
+                            Color32::DARK_RED,
+                            format!("{:?} is not yet supported", self.settings.banking_agency),
+                        );
                     }
-                } else {
-                    TableView::new(&mut self.statement, &self.settings.formatting, "statement")
-                        .show(ui, &self.edit_mode)?;
                 }
+            } else {
+                TableView::new(&mut self.statement, &self.settings.formatting, "statement")
+                    .show(ui, &self.edit_mode)?;
+            }
 
-                Ok(())
-            })
+            Ok(())
         })
     }
 

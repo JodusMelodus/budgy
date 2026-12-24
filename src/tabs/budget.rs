@@ -12,10 +12,9 @@ impl Budgy {
             ui.caption("Budget");
             self.budget_options(ui)?;
 
-            ui.scroll_area("budget", |ui| {
-                TableView::new(&mut self.budget, &self.settings.formatting, "budget")
+            TableView::new(&mut self.budget, &self.settings.formatting, "budget")
                     .show(ui, &self.edit_mode)
-            })
+            
         })
     }
 
