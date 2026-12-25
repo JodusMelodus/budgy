@@ -21,6 +21,7 @@ window.addEventListener('TrunkApplicationStarted', async () => {
     // "Open with" on desktop
     if ('launchQueue' in window) {
         launchQueue.setConsumer(async (params) => {
+            console.info('Launch Queue: ', params);
             for (const handle of params.files) {
                 const file = await handle.getFile();
                 console.info('Delivering (Open With): ', file.name, file.size);
