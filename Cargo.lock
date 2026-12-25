@@ -581,7 +581,7 @@ dependencies = [
 
 [[package]]
 name = "budgy"
-version = "0.1.21"
+version = "0.1.22"
 dependencies = [
  "derive_more",
  "eframe",
