@@ -1,7 +1,9 @@
 use crate::{
     app::Budgy,
     formatting::{CurrencyFormatting, CurrencySymbol},
-    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
+    message_dialog::{
+        MessageDialog as _, MessageDialogButtons, MessageDialogKind, MessageDialogResponse,
+    },
     types::{BankingAgency, BudgyError},
     ui::{ResponseExt as _, UiExt as _},
 };

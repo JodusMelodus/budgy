@@ -1,7 +1,9 @@
 use crate::{
     app::Budgy,
     file::export_file,
-    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
+    message_dialog::{
+        MessageDialog as _, MessageDialogButtons, MessageDialogKind, MessageDialogResponse,
+    },
     table::{Table, TableView},
     types::BudgyError,
     ui::{ButtonExt as _, UiExt as _},
