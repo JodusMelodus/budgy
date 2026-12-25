@@ -53,7 +53,7 @@ impl MessageDialog for egui::Ui {
                         let rect = ui.ctx().content_rect();
                         if rect.width() < rect.height() {
                             ui.set_width(ui.ctx().content_rect().width() - 100.0);
-                            ui.set_height(ui.ctx().content_rect().height() - 80.0);
+                            ui.set_max_height(ui.ctx().content_rect().height() - 80.0);
                         } else {
                             ui.set_width(300.0);
                         }
