@@ -24,6 +24,9 @@
     "theme_color": "#191919",
     "background_color": "#191919"
   },
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "file_handlers": [
     {
       "action": "./index.html",
