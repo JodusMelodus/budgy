@@ -1,4 +1,4 @@
-var cacheName = 'budgy-v0.1.27';
+var cacheName = 'budgy-v0.1.28';
 var filesToCache = [
   './',
   './index.html',
