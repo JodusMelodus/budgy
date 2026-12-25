@@ -34,7 +34,8 @@
         "text/csv": [
           ".csv"
         ]
-      }
+      },
+      "launch_type": "single-client"
     }
   ],
   "share_target": {

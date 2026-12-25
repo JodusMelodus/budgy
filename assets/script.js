@@ -23,6 +23,7 @@ window.addEventListener('TrunkApplicationStarted', async () => {
         launchQueue.setConsumer(async (params) => {
             for (const handle of params.files) {
                 const file = await handle.getFile();
+                console.info('Delivering (Open With): ', file.name, file.size);
                 deliver(file.name, await file.arrayBuffer());
             }
         });
