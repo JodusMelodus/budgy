@@ -1,4 +1,4 @@
-use crate::ui::ResponseExt as _;
+use crate::ui::{ResponseExt as _, UiExt as _};
 
 #[expect(dead_code)]
 pub enum MessageDialogKind {
@@ -27,7 +27,7 @@ pub enum MessageDialogResponse {
     Custom(String),
 }
 
-pub trait UiExt {
+pub trait MessageDialog {
     fn message_dialog(
         &self,
         title: &str,
@@ -37,7 +37,7 @@ pub trait UiExt {
     ) -> Option<MessageDialogResponse>;
 }
 
-impl UiExt for egui::Ui {
+impl MessageDialog for egui::Ui {
     fn message_dialog(
         &self,
         title: &str,
@@ -50,7 +50,8 @@ impl UiExt for egui::Ui {
                 egui::Frame::new()
                     .inner_margin(egui::Margin::same(20))
                     .show(ui, |ui| {
-                        ui.set_width(300.0);
+                        ui.set_width(ui.ctx().content_rect().width() - 200.0);
+                        ui.set_height(ui.ctx().content_rect().height() - 200.0);
                         ui.horizontal(|ui| {
                             ui.heading(format!(
                                 "{} {title}",
@@ -63,11 +64,14 @@ impl UiExt for egui::Ui {
                         });
                         ui.separator();
                         ui.add_space(8.0);
-                        add_contents(ui);
+                        ui.scroll_area(title, |ui| {
+                            add_contents(ui);
+                        });
                         ui.add_space(12.0);
                         ui.spacing_mut().button_padding = egui::vec2(12.0, 8.0);
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            match buttons {
+                        ui.with_layout(
+                            egui::Layout::bottom_up(egui::Align::Max),
+                            |ui| match buttons {
                                 MessageDialogButtons::Ok => {
                                     if ui.button("Ok").point().clicked() {
                                         Some(MessageDialogResponse::Ok)
@@ -120,8 +124,8 @@ impl UiExt for egui::Ui {
                                         None
                                     }
                                 }
-                            }
-                        })
+                            },
+                        )
                     })
                     .inner
             })

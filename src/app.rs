@@ -1,6 +1,6 @@
 use crate::{
     file::FileIo,
-    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, UiExt as _},
+    message_dialog::{MessageDialogButtons, MessageDialogKind, MessageDialogResponse, MessageDialog as _},
     table::Table,
     tabs::Tabs,
     types::{BudgyError, Settings},
