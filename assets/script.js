@@ -1,4 +1,5 @@
 let deliveredFiles = false;
+const pendingDeliveries = [];
 
 if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
     window.addEventListener('load', function () {
@@ -12,25 +13,39 @@ if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
     });
 }
 
+// Hands a file to Rust, or buffers it until the wasm has started
 async function deliver(name, buffer) {
     deliveredFiles = true;
-    window.wasmBindings.push_file(name, new Uint8Array(buffer));
+    if (window.wasmBindings) {
+        window.wasmBindings.push_file(name, new Uint8Array(buffer));
+    } else {
+        pendingDeliveries.push([name, buffer]);
+    }
+}
+
+// "Open with" on desktop.
+// Registered immediately (not after the wasm loads) so a cold-start launch isn't missed.
+if ('launchQueue' in window) {
+    launchQueue.setConsumer(async (params) => {
+        console.info('Launch Queue fired with', params.files.length, 'file(s)');
+        if (params.files.length) deliveredFiles = true; // block the reload race early
+
+        for (const handle of params.files) {
+            const file = await handle.getFile();
+            console.info('Delivering (Open With): ', file.name, file.size);
+            await deliver(file.name, await file.arrayBuffer());
+        }
+    });
 }
 
 window.addEventListener('TrunkApplicationStarted', async () => {
-    // "Open with" on desktop
-    if ('launchQueue' in window) {
-        launchQueue.setConsumer(async (params) => {
-            console.info('Launch Queue: ', params);
-            for (const handle of params.files) {
-                const file = await handle.getFile();
-                console.info('Delivering (Open With): ', file.name, file.size);
-                deliver(file.name, await file.arrayBuffer());
-            }
-        });
+    // Flush anything that arrived before the wasm was ready
+    for (const [name, buffer] of pendingDeliveries) {
+        window.wasmBindings.push_file(name, new Uint8Array(buffer));
     }
+    pendingDeliveries.length = 0;
 
-    // "Share to" on Andriod
+    // "Share to" on Android
     if (new URLSearchParams(location.search).has('shared')) {
         const cache = await caches.open('shared-files');
         const requests = await cache.keys();
@@ -39,7 +54,7 @@ window.addEventListener('TrunkApplicationStarted', async () => {
             const res = await cache.match(req);
             if (res) {
                 const name = res.headers.get('X-Filename') || 'shared.csv';
-                deliver(name, await res.arrayBuffer());
+                await deliver(name, await res.arrayBuffer());
             }
             await cache.delete(req);
         }

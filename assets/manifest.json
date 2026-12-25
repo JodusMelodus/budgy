@@ -20,10 +20,8 @@
   "display": "standalone",
   "theme_color": "#ffffff",
   "background_color": "#ffffff",
-  "color_scheme_dark": {
-    "theme_color": "#191919",
-    "background_color": "#191919"
-  },
+  "dark_mode_theme_color": "#191919",
+  "dark_mode_background_color": "#191919",
   "launch_handler": {
     "client_mode": "focus-existing"
   },
