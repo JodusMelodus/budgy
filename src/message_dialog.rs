@@ -1,4 +1,4 @@
-use crate::ui::{ResponseExt as _, UiExt as _};
+use crate::ui::ResponseExt as _;
 
 #[expect(dead_code)]
 pub enum MessageDialogKind {
@@ -50,8 +50,13 @@ impl MessageDialog for egui::Ui {
                 egui::Frame::new()
                     .inner_margin(egui::Margin::same(20))
                     .show(ui, |ui| {
-                        ui.set_width(ui.ctx().content_rect().width() - 200.0);
-                        ui.set_height(ui.ctx().content_rect().height() - 200.0);
+                        let rect = ui.ctx().content_rect();
+                        if rect.width() < rect.height() {
+                            ui.set_width(ui.ctx().content_rect().width() - 100.0);
+                            ui.set_height(ui.ctx().content_rect().height() - 80.0);
+                        } else {
+                            ui.set_width(300.0);
+                        }
                         ui.horizontal(|ui| {
                             ui.heading(format!(
                                 "{} {title}",
@@ -64,9 +69,12 @@ impl MessageDialog for egui::Ui {
                         });
                         ui.separator();
                         ui.add_space(8.0);
-                        ui.scroll_area(title, |ui| {
-                            add_contents(ui);
-                        });
+                        egui::ScrollArea::vertical()
+                            .id_salt(title)
+                            .auto_shrink([false, true])
+                            .show(ui, |ui| {
+                                add_contents(ui);
+                            });
                         ui.add_space(12.0);
                         ui.spacing_mut().button_padding = egui::vec2(12.0, 8.0);
                         ui.with_layout(
