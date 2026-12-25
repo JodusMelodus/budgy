@@ -64,13 +64,13 @@ impl Budgy {
         ui.label(
             "• Open your Capitec Banking app and navigate to the account you'd like to budget for",
         );
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("• Click on the");
             ui.add_enabled(false, Button::new("Statement >"));
             ui.label("button")
         });
         ui.label("• Select your date range (ideally the last month)");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("• Click on the");
             ui.add_enabled(false, Button::new("Export CSV"));
             ui.label("button to export your statement as a CSV file");
@@ -80,12 +80,12 @@ impl Budgy {
         ui.heading("Online Banking");
         ui.label("• Sign in to Capitec Online Banking");
         ui.label("• Select the account you wish to budget for");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("• Scroll down to the bottom and click on");
             ui.link("View the transaction history for this account >")
                 .clicked();
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("• Scroll down to the bottom and click on");
             ui.link("Download the transaction history >").clicked();
         });
