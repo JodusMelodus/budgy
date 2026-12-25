@@ -18,8 +18,12 @@
   "id": "./index.html",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "white",
-  "theme_color": "white",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "color_scheme_dark": {
+    "theme_color": "#191919",
+    "background_color": "#191919"
+  },
   "file_handlers": [
     {
       "action": "./index.html",
