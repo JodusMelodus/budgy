@@ -1,4 +1,5 @@
 let deliveredFiles = false;
+let wasmReady = false;
 const pendingDeliveries = [];
 
 if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
@@ -13,22 +14,21 @@ if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
     });
 }
 
-// Hands a file to Rust, or buffers it until the wasm has started
+// Hands a file to Rust, or buffers it until the wasm has finished starting
 async function deliver(name, buffer) {
     deliveredFiles = true;
-    if (window.wasmBindings) {
+    if (wasmReady) {
         window.wasmBindings.push_file(name, new Uint8Array(buffer));
     } else {
         pendingDeliveries.push([name, buffer]);
     }
 }
 
-// "Open with" on desktop.
-// Registered immediately (not after the wasm loads) so a cold-start launch isn't missed.
+// "Open with" on desktop, registered immediately for cold starts
 if ('launchQueue' in window) {
     launchQueue.setConsumer(async (params) => {
         console.info('Launch Queue fired with', params.files.length, 'file(s)');
-        if (params.files.length) deliveredFiles = true; // block the reload race early
+        if (params.files.length) deliveredFiles = true;
 
         for (const handle of params.files) {
             const file = await handle.getFile();
@@ -39,6 +39,8 @@ if ('launchQueue' in window) {
 }
 
 window.addEventListener('TrunkApplicationStarted', async () => {
+    wasmReady = true;
+
     // Flush anything that arrived before the wasm was ready
     for (const [name, buffer] of pendingDeliveries) {
         window.wasmBindings.push_file(name, new Uint8Array(buffer));
