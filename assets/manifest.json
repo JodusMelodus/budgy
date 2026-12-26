@@ -28,8 +28,15 @@
   "file_handlers": [
     {
       "action": "./index.html",
+      "name": "Budgy CSV",
       "accept": {
         "text/csv": [
+          ".csv"
+        ],
+        "application/vnd.ms-excel": [
+          ".csv"
+        ],
+        "text/comma-separated-values": [
           ".csv"
         ]
       },
