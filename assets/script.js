@@ -1,6 +1,8 @@
 let deliveredFiles = false;
 let wasmReady = false;
 const pendingDeliveries = [];
+const launchBatch = [];
+let launchBatchTimer;
 
 if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
     window.addEventListener('load', function () {
@@ -33,8 +35,16 @@ if ('launchQueue' in window) {
         for (const handle of params.files) {
             const file = await handle.getFile();
             console.info('Delivering (Open With): ', file.name, file.size);
-            await deliver(file.name, await file.arrayBuffer());
+            launchBatch.push([file.name, await file.arrayBuffer()]);
         }
+
+        clearTimeout(launchBatchTimer);
+        launchBatchTimer = setTimeout(async () => {
+            const batch = launchBatch.splice(0);
+            for (const [name, buffer] of batch) {
+                await deliver(name, buffer);
+            }
+        }, 250);
     });
 }
 
