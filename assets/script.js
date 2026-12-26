@@ -27,7 +27,7 @@ async function deliver(name, buffer) {
 // "Open with" on desktop, registered immediately for cold starts
 if ('launchQueue' in window) {
     launchQueue.setConsumer(async (params) => {
-        console.info('Launch Queue fired with', params.files.length, 'file(s)');
+        console.info('Launch Queue fired with', params, 'file(s)');
         if (params.files.length) deliveredFiles = true;
 
         for (const handle of params.files) {
