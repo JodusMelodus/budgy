@@ -1,6 +1,6 @@
 [package]
 name = "budgy"
-version = "0.1.25"
+version = "0.1.26"
 description = "The you're-in-control budgeting app"
 authors = ["JodusMelodus"]
 edition = "2024"
