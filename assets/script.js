@@ -1,76 +1,39 @@
-let deliveredFiles = false;
-let wasmReady = false;
-const pendingDeliveries = [];
-const launchBatch = [];
-let launchBatchTimer;
-
+// We disable caching during development so that we always view the latest version.
 if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
     window.addEventListener('load', function () {
         navigator.serviceWorker.register('sw.js');
     });
 
+    // Reload once when a new worker takes control (not on the very first visit)
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-        // don't reload if a file is sitting in Rust's inbox; the update applies next launch
-        if (hadController && !deliveredFiles) window.location.reload();
+        if (hadController) window.location.reload();
     });
 }
 
-// Hands a file to Rust, or buffers it until the wasm has finished starting
 async function deliver(name, buffer) {
-    deliveredFiles = true;
-    if (wasmReady) {
-        window.wasmBindings.push_file(name, new Uint8Array(buffer));
-    } else {
-        pendingDeliveries.push([name, buffer]);
-    }
-}
-
-// "Open with" on desktop, registered immediately for cold starts
-if ('launchQueue' in window) {
-    launchQueue.setConsumer(async (params) => {
-        console.info('Launch Queue fired with', params, 'file(s)');
-        if (params.files.length) deliveredFiles = true;
-
-        for (const handle of params.files) {
-            const file = await handle.getFile();
-            console.info('Delivering (Open With): ', file.name, file.size);
-            launchBatch.push([file.name, await file.arrayBuffer()]);
-        }
-
-        clearTimeout(launchBatchTimer);
-        launchBatchTimer = setTimeout(async () => {
-            const batch = launchBatch.splice(0);
-            for (const [name, buffer] of batch) {
-                await deliver(name, buffer);
-            }
-        }, 250);
-    });
+    window.wasmBindings.push_file(name, new Uint8Array(buffer));
 }
 
 window.addEventListener('TrunkApplicationStarted', async () => {
-    wasmReady = true;
-
-    // Flush anything that arrived before the wasm was ready
-    for (const [name, buffer] of pendingDeliveries) {
-        window.wasmBindings.push_file(name, new Uint8Array(buffer));
+    // "Open with" on desktop
+    if ('launchQueue' in window) {
+        launchQueue.setConsumer(async (params) => {
+            for (const handle of params.files) {
+                const file = await handle.getFile();
+                deliver(file.name, await file.arrayBuffer());
+            }
+        });
     }
-    pendingDeliveries.length = 0;
 
-    // "Share to" on Android
+    // "Share to" on Andriod
     if (new URLSearchParams(location.search).has('shared')) {
         const cache = await caches.open('shared-files');
-        const requests = await cache.keys();
-
-        for (const req of requests) {
-            const res = await cache.match(req);
-            if (res) {
-                const name = res.headers.get('X-Filename') || 'shared.csv';
-                await deliver(name, await res.arrayBuffer());
-            }
-            await cache.delete(req);
+        const res = await cache.match('shared');
+        if (res) {
+            deliver(res.headers.get('X-Filename') || 'shared.csv', await res.arrayBuffer());
+            await cache.delete('shared');
         }
-
         history.replaceState(null, '', location.pathname);
     }
 });

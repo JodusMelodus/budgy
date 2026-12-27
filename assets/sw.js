@@ -1,4 +1,4 @@
-var cacheName = 'budgy-v0.1.32';
+var cacheName = 'budgy-v0.1.24';
 var filesToCache = [
   './',
   './index.html',
@@ -42,10 +42,11 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   const url = new URL(e.request.url)
 
+
   if (e.request.method === 'GET') {
     e.respondWith(
       caches.open(cacheName).then(function (cache) {
-        return cache.match(e.request, { ignoreSearch: true }).then(function (response) {
+        return cache.match(e.request).then(function (response) {
           return response || fetch(e.request);
         });
       })
@@ -54,11 +55,11 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       (async () => {
         const form = await e.request.formData();
-        const files = form.getAll('file');
-        const cache = await caches.open('shared-files');
-        for (let i = 0; i < files.length; i++) {
-          await cache.put('shared-' + i, new Response(files[i], {
-            headers: { 'X-Filename': files[i].name }
+        const file = form.get('file');
+        if (file) {
+          const cache = await caches.open('shared-files');
+          await cache.put('shared', new Response(file, {
+            headers: { 'X-Filename': file.name }
           }));
         }
         return Response.redirect('./index.html?shared=1', 303);

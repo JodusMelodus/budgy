@@ -20,27 +20,18 @@
   "display": "standalone",
   "theme_color": "#ffffff",
   "background_color": "#ffffff",
-  "dark_mode_theme_color": "#191919",
-  "dark_mode_background_color": "#191919",
-  "launch_handler": {
-    "client_mode": "focus-existing"
+  "color_scheme_dark": {
+    "theme_color": "#191919",
+    "background_color": "#191919"
   },
   "file_handlers": [
     {
       "action": "./index.html",
-      "name": "Budgy CSV",
       "accept": {
         "text/csv": [
           ".csv"
-        ],
-        "application/vnd.ms-excel": [
-          ".csv"
-        ],
-        "text/comma-separated-values": [
-          ".csv"
         ]
-      },
-      "launch_type": "single-client"
+      }
     }
   ],
   "share_target": {
