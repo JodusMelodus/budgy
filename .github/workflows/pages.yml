@@ -62,4 +62,4 @@ jobs:
           git add Cargo.toml Cargo.lock assets/sw.js
           git commit -m "Release v${{ steps.bump.outputs.version }} [skip ci]"
           git pull --rebase origin master
-          git push --atomic origin HEAD:master "v${{ steps.bump.outputs.version }}"
+          git push origin HEAD:master
