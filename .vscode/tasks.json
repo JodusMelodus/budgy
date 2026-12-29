@@ -28,12 +28,6 @@
 			"command": "cargo fmt --all -- --check & trunk serve",
 			"problemMatcher": [],
 			"label": "Budgy: trunk serve"
-		},
-		{
-			"type": "shell",
-			"command": "cargo fmt --all -- --check & cargo packager --release",
-			"problemMatcher": [],
-			"label": "Budgy: Build Installer"
 		}
 	]
 }
