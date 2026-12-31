@@ -1,12 +1,15 @@
-[target.wasm32-unknown-unknown]
-rustflags = ['--cfg', 'getrandom_backend="wasm_js"']
-
 [env]
 POLARS_FMT_MAX_COLS = "-1"
 POLARS_FMT_MAX_ROWS = "-1"
+CHROMEDRIVER = "chromedriver/win64-159.0.8154.112/chromedriver-win64/chromedriver.exe"
 
 [build]
 jobs = 6
+target = "wasm32-unknown-unknown"
+rustflags = ['--cfg', 'getrandom_backend="wasm_js"']
 
 [future-incompat-report]
 frequency = "never"
+
+[target.wasm32-unknown-unknown]
+runner = "wasm-bindgen-test-runner"

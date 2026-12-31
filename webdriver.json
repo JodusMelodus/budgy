@@ -1,0 +1,14 @@
+{
+    "goog:chromeOptions": {
+        "args": [
+            "--window-size=1280,800",
+            "--disable-gpu"
+        ]
+    },
+    "moz:firefoxOptions": {
+        "args": [],
+        "prefs": {
+            "media.navigator.streams.fake": true
+        }
+    }
+}

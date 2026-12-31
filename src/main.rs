@@ -5,7 +5,6 @@ mod app;
 mod file;
 mod formatting;
 mod message_dialog;
-#[cfg(target_arch = "wasm32")]
 mod open_with;
 mod panels;
 mod table;
@@ -13,34 +12,6 @@ mod tabs;
 mod types;
 mod ui;
 
-#[cfg(not(target_arch = "wasm32"))]
-fn main() -> eframe::Result {
-    env_logger::init(); // Log to stderr (if you run with `RUST_LOG=debug`)
-
-    let native_options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_icon(
-                eframe::icon_data::from_png_bytes(
-                    &include_bytes!("../assets/web-app-manifest-512x512.png")[..],
-                )
-                .expect("Failed to load icon"),
-            )
-            .with_inner_size([570.0, 480.0])
-            .with_min_inner_size([570.0, 480.0]),
-        ..Default::default()
-    };
-
-    eframe::run_native(
-        "Budgy",
-        native_options,
-        Box::new(|cc| {
-            egui_extras::install_image_loaders(&cc.egui_ctx);
-            Ok(Box::new(app::Budgy::new(cc)))
-        }),
-    )
-}
-
-#[cfg(target_arch = "wasm32")]
 fn main() {
     use eframe::wasm_bindgen::JsCast as _;
 
