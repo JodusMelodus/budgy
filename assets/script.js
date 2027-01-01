@@ -1,3 +1,5 @@
+let manualUpdate = false;
+
 // We disable caching during development so that we always view the latest version.
 if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
     window.addEventListener('load', function () {
@@ -7,7 +9,7 @@ if ('serviceWorker' in navigator && window.location.hash !== "#dev") {
     // Reload once when a new worker takes control (not on the very first visit)
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (hadController) window.location.reload();
+        if (manualUpdate || hadController) window.location.reload();
     });
 }
 
@@ -37,3 +39,21 @@ window.addEventListener('TrunkApplicationStarted', async () => {
         history.replaceState(null, '', location.pathname);
     }
 });
+
+// Called from Rust
+async function checkForUpdate() {
+    if (!('serviceWorker' in navigator)) return 'unsupported';
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return 'unsupported';
+
+    manualUpdate = true;
+    let found = false;
+    reg.addEventListener('updatefound', () => { found = true; }, { once: true });
+
+    await reg.update();
+    await new Promise(r => setTimeout(r, 1500));
+
+    if (found || reg.installing || reg.waiting) return 'updating';
+    manualUpdate = false;
+    return 'up-to-date';
+}

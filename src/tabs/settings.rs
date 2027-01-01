@@ -6,6 +6,7 @@ use crate::{
     },
     types::{BankingAgency, BudgyError},
     ui::{ResponseExt as _, UiExt as _},
+    update::{UPDATE_STATUS, start_update_check},
 };
 use egui::{ComboBox, Theme, vec2};
 use strum::IntoEnumIterator as _;
@@ -62,6 +63,20 @@ impl Budgy {
                     }
                 },
             );
+
+            ui.settings_item("Update", "Check for new updates", |ui| {
+                if ui.button("Update").point().clicked() {
+                    log::info!("Checking for updates...");
+                    start_update_check(ui.ctx().clone());
+                }
+                if let Some(s) = UPDATE_STATUS
+                    .lock()
+                    .expect("Failed to lock UPDATE_STATUS")
+                    .as_ref()
+                {
+                    ui.weak(s);
+                }
+            });
 
             ui.caption("Formatting");
 
