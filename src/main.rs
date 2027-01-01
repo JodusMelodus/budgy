@@ -11,6 +11,7 @@ mod table;
 mod tabs;
 mod types;
 mod ui;
+mod update;
 
 fn main() {
     use eframe::wasm_bindgen::JsCast as _;
