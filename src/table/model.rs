@@ -14,7 +14,7 @@ use polars::{
 };
 use std::io::Cursor;
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize, Debug)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize, Debug, PartialEq, Eq)]
 pub enum TableKind {
     #[default]
     Budget,

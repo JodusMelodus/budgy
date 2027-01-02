@@ -1,0 +1,11 @@
+Nr,Account,Posting Date,Transaction Date,Description,Original Description,Parent Category,Category,Money In,Money Out,Fee,Balance
+1,73057629407,2026-12-02,2026-11-30 09:35,Barber,Barber,Personal & Family,Personal Care,,-120.00,,4567.0
+2,73057629407,2026-12-02,2026-12-02 08:52,Pocket Money,Pocket Money,Allowance,Allowance,1300.00,,,459.40
+3,73057629407,2026-12-02,2026-12-02 17:23,Banking App Prepaid Purchase,Prepaid,Communication,Cellphone,,-120.00,,467.40
+4,73057629407,2026-12-02,2026-12-02 17:23,Prepaid Mobile Purchase Fee,Prepaid Mobile Purchase Fee,Fees,Fees,,,-0.50,7013.90
+5,73057629407,2026-12-04,2026-12-01 14:17,Online Purchase,Game,Entertainment,Software/Games,,-10.43,,789.47
+6,73057629407,2026-12-04,2026-12-01 14:17,International Processing Fee,Processing fee,Fees,Fees,,,-2.00,7648.47
+7,73057629407,2026-12-04,2026-12-04 11:23,Banking App External Payment,Gift,Personal & Family,Gifts,,-250.00,,6751.47
+8,73057629407,2026-12-04,2026-12-04 11:23,External Payment Fee,External Payment Fee,Fees,Fees,,,-2.00,4567.47
+9,73057629407,2026-12-05,2026-12-03 11:10,Petrol,Petrol,Transport,Fuel,,-907.50,,764.97
+10,73057629407,2026-12-14,2026-12-12 14:18,Shopping,Shopping,Food,Groceries,,-29.99,,5811.87
