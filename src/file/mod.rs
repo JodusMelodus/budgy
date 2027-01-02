@@ -3,7 +3,7 @@ use crate::{table::Table, types::BudgyError};
 mod export;
 mod import;
 
-pub use export::export_file;
+pub use export::{export_file, update_budget_with_categories};
 
 pub enum FileIo {
     Import(Result<Table, BudgyError>),
