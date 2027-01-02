@@ -2,6 +2,7 @@ use crate::{
     app::Budgy,
     file::{export_file, update_budget_with_categories},
     table::{Table, TableView},
+    tabs::column_filter,
     types::BudgyError,
     ui::{ButtonExt as _, UiExt as _},
 };
@@ -22,27 +23,31 @@ impl Budgy {
             if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
-
             if ui.icon_button("📤", "Export").clicked() {
                 if self.budget.name.is_empty() {
                     self.budget.name = "budget.csv".to_owned();
                 }
                 export_file(&self.tx, &self.budget)?;
             }
+            ui.separator();
             if ui.icon_button("➕", "New budget").clicked() {
                 self.generate_blank_budget()?;
             }
             if ui.icon_button("🔄️", "Update budget").clicked() {
                 update_budget_with_categories(&mut self.budget.df, &self.statement.df)?;
             }
-            if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
-                self.summary = Table::default();
-            }
-            if ui.icon_button("❌", "Close").clicked() {
-                self.budget = Table::default();
-                self.summary = Table::default();
-            }
 
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Max), |ui| {
+                if ui.icon_button("❌", "Close").clicked() {
+                    self.budget = Table::default();
+                    self.summary = Table::default();
+                }
+                ui.separator();
+                column_filter(ui, &mut self.budget);
+                if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
+                    self.summary = Table::default();
+                }
+            });
             Ok(())
         })
     }

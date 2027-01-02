@@ -4,6 +4,7 @@ use crate::{
         MessageDialog as _, MessageDialogButtons, MessageDialogKind, MessageDialogResponse,
     },
     table::{Table, TableView},
+    tabs::column_filter,
     types::BudgyError,
     ui::{ButtonExt as _, UiExt as _},
 };
@@ -41,16 +42,21 @@ impl Budgy {
             if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
-            if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
-                self.summary = Table::default();
-            }
-            if ui.icon_button("❔", "Import statement steps").clicked() {
-                self.show_statement_help = true;
-            }
-            if ui.icon_button("❌", "Close").clicked() {
-                self.statement = Table::default();
-                self.summary = Table::default();
-            }
+
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Max), |ui| {
+                if ui.icon_button("❌", "Close").clicked() {
+                    self.statement = Table::default();
+                    self.summary = Table::default();
+                }
+                if ui.icon_button("❔", "Help").clicked() {
+                    self.show_statement_help = true;
+                }
+                ui.separator();
+                column_filter(ui, &mut self.statement);
+                if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
+                    self.summary = Table::default();
+                }
+            });
         });
     }
 

@@ -77,7 +77,7 @@ impl UiExt for egui::Ui {
 
     fn table_options<R>(&mut self, add_contents: impl FnOnce(&mut Self) -> R) -> R {
         let result = self
-            .horizontal(|ui| {
+            .horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(10.0, 0.0);
                 ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
 
