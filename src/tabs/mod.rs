@@ -63,5 +63,6 @@ pub fn column_filter(ui: &mut egui::Ui, table: &mut Table) {
             }
         })
         .0
-        .point();
+        .point()
+        .on_hover_text("Filter displayed columns");
 }

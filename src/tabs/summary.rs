@@ -58,6 +58,7 @@ impl Budgy {
 
                 export_file(&self.tx, &self.summary)?;
             }
+            ui.separator();
             if ui.icon_button("📊", "Generate").clicked() {
                 let statement = self
                     .statement
@@ -104,10 +105,14 @@ impl Budgy {
 
                 self.summary = Table::new(add_total_row(summary)?)?;
             }
-            if ui.icon_button("❔", "Help").clicked() {
-                self.show_summary_help = true;
-            }
-            column_filter(ui, &mut self.summary);
+
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Max), |ui| {
+                if ui.icon_button("❔", "Help").clicked() {
+                    self.show_summary_help = true;
+                }
+                ui.separator();
+                column_filter(ui, &mut self.summary);
+            });
             Ok(())
         })
     }
