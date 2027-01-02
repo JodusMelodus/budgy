@@ -4,6 +4,7 @@ use egui::{Align, Layout};
 use polars::{
     chunked_array::ops::SortMultipleOptions,
     datatypes::{AnyValue, DataType},
+    frame::column::Column,
     lazy::{
         dsl::{col, lit},
         frame::IntoLazy as _,
@@ -55,7 +56,8 @@ impl<'a> TableView<'a> {
         self.table.df = lf.collect()?;
 
         let height = self.table.df.height();
-        let columns = self.table.df.get_columns();
+        let cols = self.table.df.columns(self.table.column_filter.clone())?;
+        let columns: &[&Column] = &cols;
 
         ui.spacing_mut().item_spacing = egui::vec2(16.0, 8.0);
 

@@ -5,6 +5,7 @@ use crate::{
         MessageDialog as _, MessageDialogButtons, MessageDialogKind, MessageDialogResponse,
     },
     table::{Table, TableView},
+    tabs::column_filter,
     types::BudgyError,
     ui::{ButtonExt as _, UiExt as _},
 };
@@ -106,6 +107,7 @@ impl Budgy {
             if ui.icon_button("❔", "Help").clicked() {
                 self.show_summary_help = true;
             }
+            column_filter(ui, &mut self.summary);
             Ok(())
         })
     }

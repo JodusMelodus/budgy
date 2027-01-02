@@ -2,6 +2,7 @@ use crate::{
     app::Budgy,
     file::{export_file, update_budget_with_categories},
     table::{Table, TableView},
+    tabs::column_filter,
     types::BudgyError,
     ui::{ButtonExt as _, UiExt as _},
 };
@@ -43,6 +44,7 @@ impl Budgy {
                 self.summary = Table::default();
             }
 
+            column_filter(ui, &mut self.budget);
             Ok(())
         })
     }

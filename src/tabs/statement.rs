@@ -1,11 +1,7 @@
 use crate::{
-    app::Budgy,
-    message_dialog::{
+    app::Budgy, message_dialog::{
         MessageDialog as _, MessageDialogButtons, MessageDialogKind, MessageDialogResponse,
-    },
-    table::{Table, TableView},
-    types::BudgyError,
-    ui::{ButtonExt as _, UiExt as _},
+    }, table::{Table, TableView}, tabs::column_filter, types::BudgyError, ui::{ButtonExt as _, UiExt as _},
 };
 use egui::{Button, vec2};
 
@@ -51,6 +47,7 @@ impl Budgy {
                 self.statement = Table::default();
                 self.summary = Table::default();
             }
+            column_filter(ui, &mut self.statement);
         });
     }
 

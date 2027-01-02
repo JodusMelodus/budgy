@@ -30,16 +30,23 @@ pub struct Table {
 
     pub sorting: IndexMap<String, bool>,
     pub filter: IndexMap<String, String>,
+    pub column_filter: Vec<String>,
 }
 
 impl Table {
     pub fn new(df: DataFrame) -> Result<Self, BudgyError> {
+        let column_filter = df
+            .get_column_names()
+            .iter()
+            .map(|v| v.to_string())
+            .collect();
+
         Ok(Self {
             df: df
                 .lazy()
                 .with_columns([dtype_col(&DataType::Float64).fill_null(0.0)])
                 .collect()?,
-
+            column_filter,
             ..Default::default()
         })
     }
