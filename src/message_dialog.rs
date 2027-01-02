@@ -1,13 +1,11 @@
 use crate::ui::ResponseExt as _;
 
-#[expect(dead_code)]
 pub enum MessageDialogKind {
     Info,
     Error,
     Warning,
 }
 
-#[expect(dead_code)]
 pub enum MessageDialogButtons {
     Ok,
     OkCancel,
@@ -17,7 +15,6 @@ pub enum MessageDialogButtons {
     Custom(&'static [&'static str]),
 }
 
-#[expect(dead_code)]
 #[derive(Debug)]
 pub enum MessageDialogResponse {
     Ok,

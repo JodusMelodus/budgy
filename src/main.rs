@@ -1,17 +1,7 @@
 #![warn(clippy::all, rust_2018_idioms)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release
 
-mod app;
-mod file;
-mod formatting;
-mod message_dialog;
-mod open_with;
-mod panels;
-mod table;
-mod tabs;
-mod types;
-mod ui;
-mod update;
+use budgy::{app, open_with::register_context};
 
 fn main() {
     use eframe::wasm_bindgen::JsCast as _;
@@ -39,7 +29,7 @@ fn main() {
                 web_options,
                 Box::new(|cc| {
                     egui_extras::install_image_loaders(&cc.egui_ctx);
-                    crate::open_with::register_context(&cc.egui_ctx);
+                    register_context(&cc.egui_ctx);
                     Ok(Box::new(app::Budgy::new(cc)))
                 }),
             )

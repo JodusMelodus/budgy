@@ -12,7 +12,6 @@ use egui::{ComboBox, Theme, vec2};
 use strum::IntoEnumIterator as _;
 
 impl Budgy {
-    #[expect(clippy::unnecessary_wraps)]
     pub fn display_settings(
         &mut self,
         ui: &mut egui::Ui,
