@@ -41,15 +41,12 @@ impl Budgy {
             if ui.icon_button("📥", "Import").clicked() {
                 self.import_file();
             }
-            ui.separator();
             if ui.icon_toggle("✏️", "Edit", &mut self.edit_mode).changed() {
                 self.summary = Table::default();
             }
-            ui.separator();
             if ui.icon_button("❔", "Import statement steps").clicked() {
                 self.show_statement_help = true;
             }
-            ui.separator();
             if ui.icon_button("❌", "Close").clicked() {
                 self.statement = Table::default();
                 self.summary = Table::default();

@@ -1,10 +1,12 @@
+use std::ops::Not as _;
+
 use crate::{
     app::Budgy,
     file::{FileIo, execute_async},
     table::Table,
     types::BudgyError,
 };
-use polars::{datatypes::DataType, df, frame::DataFrame, series::Series};
+use polars::{datatypes::DataType, df, frame::DataFrame, prelude::is_in, series::Series};
 
 impl Budgy {
     pub fn generate_blank_budget(&mut self) -> Result<(), BudgyError> {
@@ -57,5 +59,31 @@ pub fn export_file(tx: &std::sync::mpsc::Sender<FileIo>, table: &Table) -> Resul
         }
     });
 
+    Ok(())
+}
+
+pub fn update_budget_with_categories(
+    budget: &mut DataFrame,
+    statement: &DataFrame,
+) -> Result<(), BudgyError> {
+    let place_holder = {
+        let statement_categories = statement.column("Category")?.unique()?;
+        let statement_series = statement_categories.as_materialized_series();
+        let budget_categories = budget.column("Category")?.unique()?;
+        let budget_series = budget_categories.as_materialized_series();
+
+        let only_in_statement =
+            statement_categories.filter(&is_in(statement_series, budget_series)?.not())?;
+        let chunked_array = only_in_statement.str()?;
+        let categories = chunked_array.into_iter().flatten().collect::<Vec<&str>>();
+        let len = categories.len();
+
+        df!(
+            "Category" => categories,
+            "Budget Amount" => vec![0.0f64; len]
+        )?
+    };
+
+    budget.extend(&place_holder)?;
     Ok(())
 }
